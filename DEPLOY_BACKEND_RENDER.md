@@ -140,3 +140,21 @@ Le backend et le frontend doivent être déployés ensemble pour utiliser ces fo
   référencées mais leur contenu n’est pas incorporé. Les écritures supprimées ne sont pas récupérables.
 
 Vérification : `npm test` et `npm run build --prefix frontend`.
+
+
+## Zones de couverture : migration automatique sur Aiven
+
+Le démarrage existant `npm start` vérifie la connexion puis applique automatiquement
+`database/020_coverage_zones.sql` avant d’ouvrir le serveur HTTP. Il utilise les variables
+`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` et `DB_SSL` déjà configurées
+sur le backend. Aucune migration manuelle à lancer lors du réhébergement.
+
+Cette migration utilise `CREATE TABLE IF NOT EXISTS` : les redémarrages conservent
+les quartiers déjà saisis. Elle ne rejoue pas le schéma initial et ne modifie pas les
+clients, contrats, factures ou paiements. Le compte Aiven doit pouvoir créer la table.
+Les logs affichent `Migration vérifiée : 020_coverage_zones.sql`. Si la connexion ou
+la migration échoue, le processus s’arrête avant de servir des requêtes.
+
+Après redéploiement du backend et du frontend : **Zones de couverture** permet aux
+administrateurs et managers de saisir un quartier et son statut **Couverte** ou
+**Bientôt disponible**. Les visiteurs retrouvent la liste sur l’accueil.

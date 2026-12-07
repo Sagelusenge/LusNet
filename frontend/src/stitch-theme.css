@@ -343,3 +343,14 @@ html,body { overflow-x:clip; }
 @media(max-width:1000px) { .client-essential-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:760px) { .client-shell .sidebar { width:min(290px,85vw); z-index:101; } .client-shell .main { margin-left:0; } .client-essential-grid { gap:12px; } .client-essential-grid .metric { padding:18px; min-height:145px; } }
 @media(max-width:380px) { .client-essential-grid { grid-template-columns:1fr; } }
+
+/* Zones managed by the administration and published on the homepage. */
+.coverage-zones > p { line-height:1.7; }
+.coverage-zone-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; padding:0; margin:24px 0; list-style:none; }
+.coverage-zone-list > li { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:20px; border:1px solid #8395a655; border-radius:16px; }
+.coverage-zone-list strong { flex:1 1 140px; overflow-wrap:anywhere; }
+.coverage-zone-status { display:inline-block; padding:6px 12px; border-radius:20px; font-size:13px; font-weight:600; }
+.coverage-zone-status--covered { background:#d1fae5; color:#065f46; }
+.coverage-zone-status--coming_soon { background:#fef3c7; color:#92400e; }
+.coverage-zone-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.coverage-zone-list .coverage-zone-actions { flex-basis:100%; }

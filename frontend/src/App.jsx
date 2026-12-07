@@ -45,6 +45,7 @@ import {
   Zap
 } from 'lucide-react';
 import { api, getCurrentUser, setToken, downloadGlobalReport } from './api';
+import CoverageZones from './CoverageZones';
 import { subscriptionCountdownForContract } from './lib/subscriptions.mjs';
 
 const COMPANY_LOGO = '/lwasivanet-logo.jpeg';
@@ -64,6 +65,7 @@ const adminNav = [
   { id: 'contracts', label: 'Contrats', icon: FileText },
   { id: 'countdowns', label: 'Echeances', icon: Timer },
   { id: 'plans', label: 'Bouquets', icon: Gauge },
+  { id: 'coverage-zones', label: 'Zones de couverture', icon: MapPin },
   { id: 'invoices', label: 'Factures', icon: Receipt },
   { id: 'payments', label: 'Paiements', icon: BadgeDollarSign },
   { id: 'budget', label: 'Budget', icon: Building2 },
@@ -618,6 +620,7 @@ function App() {
           {!isClient && active === 'contracts' && <Contracts data={data} submit={submit} />}
           {!isClient && active === 'countdowns' && <Countdowns data={data} submit={submit} canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'plans' && <Plans data={data} submit={submit} canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
+          {!isClient && active === 'coverage-zones' && <CoverageZones admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'invoices' && <Invoices data={data} submit={submit} />}
           {!isClient && active === 'payments' && <Payments data={data} submit={submit} />}
           {!isClient && active === 'budget' && <Budget data={data} submit={submit} />}
@@ -739,7 +742,7 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
           <div><strong>Votre espace</strong><button onClick={() => navigate('login')}>Connexion</button><button onClick={() => navigate('register')}>Creer un compte</button><button onClick={() => openSection('contact')}>Contact</button></div>
           <div><strong>Nous contacter</strong><a href="tel:+243980208012">+243 980 208 012</a><a href="mailto:sagelusenge@gmail.com">sagelusenge@gmail.com</a><span>Goma, Nord-Kivu</span></div>
         </div>
-        <div className="public-footer__bottom"><span>© {new Date().getFullYear()} LWASIVA_NET</span><span>Connexion locale. Impact reel.</span></div>
+        <div className="public-footer__bottom"><span>© {new Date().getFullYear()} LWASIVA_NET</span><a href="https://www.tiktok.com/@lwasivanet" target="_blank" rel="noopener noreferrer" aria-label="TikTok @lwasivanet (nouvel onglet)">TikTok · @lwasivanet</a><span>Connexion locale. Impact reel.</span></div>
       </footer>
     </div>
   );
@@ -873,6 +876,8 @@ function PublicHome({ plans, feedback, submit, setActive, busy }) {
         <div><span className="section-eyebrow">ZONE D’INTERVENTION · GOMA, NORD-KIVU</span><h2>Votre adresse, notre point de départ.</h2><p>La réception dépend de votre emplacement et de la visibilité vers un relais. Indiquez votre quartier et votre avenue : notre équipe vérifiera la faisabilité avant de confirmer l’installation.</p><a href="#devis" className="primary-link" onClick={() => setForm((current) => ({ ...current, message: current.message || 'Je souhaite vérifier la couverture à mon adresse.' }))}>Demander une vérification de couverture</a></div>
         <div className="coverage-explainer"><MapPin size={40} /><h3>Vérification sur votre site</h3><ul><li>Adresse et emplacement du bâtiment</li><li>Visibilité et qualité du signal</li><li>Choix et positionnement du kit</li><li>Proposition et conditions d’installation</li></ul><span>Éligibilité confirmée après étude technique.</span></div>
       </section>
+
+      <CoverageZones />
 
       <section className="public-section testimonials-section" id="avis">
         <div className="section-heading">

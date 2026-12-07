@@ -507,3 +507,9 @@ Authorization: Bearer VOTRE_TOKEN
 - Le jour d'echeance est limite de 1 a 28 pour eviter les problemes des mois courts.
 - Les accents ont ete evites dans les valeurs techniques pour faciliter la compatibilite avec les futurs codes backend.
 - Le texte juridique complet du contrat pourra etre transforme plus tard en modele PDF ou document imprimable.
+
+### Zones de couverture
+
+Au démarrage du backend (`npm start`), la migration `020_coverage_zones.sql` est automatiquement appliquée à la base configurée, notamment Aiven via les variables `DB_*` existantes. Elle crée uniquement la table `coverage_zones` si elle manque et conserve les zones existantes à chaque redémarrage. Aucune commande manuelle ni nouvelle variable n’est nécessaire au redéploiement. En cas d’échec de connexion ou de migration, le backend s’arrête avec un message dans les logs au lieu d’annoncer un service prêt. La commande `npm run db:migrate-coverage` reste disponible pour une exécution séparée ; `npm run db:init` inclut aussi cette table pour une nouvelle installation.
+
+Dans **Zones de couverture**, les administrateurs et managers peuvent ajouter, modifier ou supprimer un quartier et choisir **Couverte** ou **Bientôt disponible**. La liste est publique sur l’accueil, actualisée au chargement, au retour sur l’onglet et toutes les 60 secondes. Aucun quartier fictif n’est prérempli.
