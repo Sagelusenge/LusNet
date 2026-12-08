@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const {authenticate,allowRoles} = require('../middleware/auth');
+const asyncHandler = require('../utils/async-handler');
+const c = require('../controllers/publications.controller');
+router.get('/',asyncHandler(c.list));
+router.get('/:id/photo',asyncHandler(c.photo));
+router.use(authenticate,allowRoles('admin','manager'));
+router.get('/admin/all',asyncHandler(c.listAdmin));
+router.get('/admin/:id/photo',asyncHandler(c.photo));
+router.post('/',asyncHandler(c.save));
+router.put('/:id',asyncHandler(c.save));
+router.delete('/:id',asyncHandler(c.remove));
+module.exports = router;

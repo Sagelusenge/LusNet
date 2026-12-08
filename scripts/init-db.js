@@ -23,7 +23,9 @@ const files = [
   path.join(__dirname, '..', 'database', '017_client_account_requests.sql'),
   path.join(__dirname, '..', 'database', '018_ghislain_private_reports.sql'),
   path.join(__dirname, '..', 'database', '019_contract_deadline_corrections.sql'),
-  path.join(__dirname, '..', 'database', '020_coverage_zones.sql')
+  path.join(__dirname, '..', 'database', '020_coverage_zones.sql'),
+  path.join(__dirname, '..', 'database', '021_partners.sql'),
+  path.join(__dirname, '..', 'database', '022_publications.sql')
 ];
 
 async function tableExists(connection, tableName) {
@@ -72,7 +74,7 @@ async function main() {
     user: env.db.user,
     password: env.db.password,
     database: env.db.ssl ? env.db.database : undefined,
-    ssl: env.db.ssl ? { rejectUnauthorized: false } : undefined,
+    ssl: env.db.ssl ? { rejectUnauthorized: true, ...(env.db.ca ? { ca: env.db.ca } : {}) } : undefined,
     multipleStatements: false
   });
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { safePrintDocument } from './lib/print-security.mjs';
 import {
   Eye,
   EyeOff,
@@ -46,6 +47,9 @@ import {
 } from 'lucide-react';
 import { api, getCurrentUser, setToken, downloadGlobalReport } from './api';
 import CoverageZones from './CoverageZones';
+import Partners from './Partners';
+import Publications from './Publications';
+import { PlanComparator, CoverageRequests } from './HomeTools';
 import { subscriptionCountdownForContract } from './lib/subscriptions.mjs';
 
 const COMPANY_LOGO = '/lwasivanet-logo.jpeg';
@@ -65,6 +69,9 @@ const adminNav = [
   { id: 'contracts', label: 'Contrats', icon: FileText },
   { id: 'countdowns', label: 'Echeances', icon: Timer },
   { id: 'plans', label: 'Bouquets', icon: Gauge },
+  { id: 'publications', label: 'Actualités et conseils', icon: BookOpen },
+  { id: 'coverage-requests', label: 'Demandes de couverture', icon: MapPin },
+  { id: 'partners', label: 'Partenaires', icon: Building2 },
   { id: 'coverage-zones', label: 'Zones de couverture', icon: MapPin },
   { id: 'invoices', label: 'Factures', icon: Receipt },
   { id: 'payments', label: 'Paiements', icon: BadgeDollarSign },
@@ -172,7 +179,8 @@ async function printHtml(title, html) {
     window.alert('Autorisez les fenêtres contextuelles pour imprimer ce document.');
     return;
   }
-  win.document.write(html);
+  win.opener = null;
+  win.document.write(safePrintDocument(html));
   win.document.close();
   win.document.title = title;
   await Promise.all(Array.from(win.document.images, (image) => image.decode().catch(() => {})));
@@ -294,6 +302,8 @@ function App() {
   const [theme, setTheme] = useState(localStorage.getItem('lwasiva_theme') || 'light');
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [plansLoading, setPlansLoading] = useState(true);
+  const [plansError, setPlansError] = useState('');
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState({
     summary: emptySummary,
@@ -350,10 +360,19 @@ function App() {
   async function loadAll() {
     setLoading(true);
     try {
-      const [publicPlans, publicFeedback] = await Promise.all([
-        api.plans().catch(() => []),
-        api.publicFeedback().catch(() => [])
-      ]);
+      const plansRequest = api.plans().then(plans => {
+        setData(previous => ({ ...previous, plans }));
+        setPlansError('');
+        return plans;
+      }).catch(() => {
+        setPlansError('Les bouquets sont momentanément indisponibles. Réessayez dans un instant.');
+        return data.plans;
+      }).finally(() => setPlansLoading(false));
+      const feedbackRequest = api.publicFeedback().then(publicFeedback => {
+        setData(previous => ({ ...previous, publicFeedback }));
+        return publicFeedback;
+      }).catch(() => data.publicFeedback);
+      const [publicPlans, publicFeedback] = await Promise.all([plansRequest, feedbackRequest]);
       if (!isLoggedIn) {
         setData((previous) => ({ ...previous, plans: publicPlans, publicFeedback }));
         return;
@@ -470,7 +489,9 @@ function App() {
     setTokenState('');
     setCurrentUser(null);
     setActive('home');
-    notify('Session fermee');
+    // Drop in-memory private records as well as the session token.
+    window.location.hash = 'home';
+    window.location.reload();
   }
 
   function onLoggedIn(token) {
@@ -495,7 +516,7 @@ function App() {
         ) : active === 'register' ? (
           <ClientRegistrationPanel submit={submit} busy={busy} setActive={setActive} />
         ) : (
-          <PublicHome plans={data.plans} feedback={data.publicFeedback} submit={submit} setActive={setActive} busy={busy} />
+          <PublicHome plansLoading={plansLoading} plansError={plansError} retryPlans={loadAll} plans={data.plans} feedback={data.publicFeedback} submit={submit} setActive={setActive} busy={busy} />
         )}
       </PublicShell>
     );
@@ -620,6 +641,9 @@ function App() {
           {!isClient && active === 'contracts' && <Contracts data={data} submit={submit} />}
           {!isClient && active === 'countdowns' && <Countdowns data={data} submit={submit} canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'plans' && <Plans data={data} submit={submit} canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
+          {!isClient && active === 'publications' && <Publications admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
+          {!isClient && active === 'coverage-requests' && <CoverageRequests messages={data.contactMessages} />}
+          {!isClient && active === 'partners' && <Partners admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'coverage-zones' && <CoverageZones admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'invoices' && <Invoices data={data} submit={submit} />}
           {!isClient && active === 'payments' && <Payments data={data} submit={submit} />}
@@ -744,11 +768,12 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
         </div>
         <div className="public-footer__bottom"><span>© {new Date().getFullYear()} LWASIVA_NET</span><a href="https://www.tiktok.com/@lwasivanet" target="_blank" rel="noopener noreferrer" aria-label="TikTok @lwasivanet (nouvel onglet)">TikTok · @lwasivanet</a><span>Connexion locale. Impact reel.</span></div>
       </footer>
+      <a className="mobile-whatsapp" href="https://wa.me/243980208012?text=Bonjour%20LwasivaNet%2C%20je%20souhaite%20des%20informations." target="_blank" rel="noopener noreferrer" aria-label="Contacter LwasivaNet sur WhatsApp (nouvel onglet)"><MessageSquare size={20} />WhatsApp</a>
     </div>
   );
 }
 
-function PublicHome({ plans, feedback, submit, setActive, busy }) {
+function PublicHome({ plans, feedback, submit, setActive, busy, plansLoading, plansError, retryPlans }) {
   const publicPlans = plans.filter((plan) => !isOtherPlanName(plan.name) && Number(plan.is_active) !== 0);
   const [form, setForm] = useState({
     fullName: '',
@@ -773,7 +798,7 @@ function PublicHome({ plans, feedback, submit, setActive, busy }) {
         </div>
         <div className="hero-content">
           <span className="hero-kicker"><Globe2 size={15} /> Internet haut débit · Goma, Nord-Kivu</span>
-          <h1><span>Connecter Goma.</span><span>Construire ensemble.</span></h1>
+          <h1><span>LwasivaNet, Internet à Goma.</span><span>Construire ensemble.</span></h1>
           <p>LWASIVA_NET fournit une connexion Internet sans fil fiable aux foyers et entreprises de Goma, avec une installation suivie et un support de proximite.</p>
           <div className="hero-actions">
             <a href="#devis" className="primary-link">Demander un devis</a>
@@ -829,6 +854,9 @@ function PublicHome({ plans, feedback, submit, setActive, busy }) {
       <section className="public-section pricing-section" id="offres">
         <div className="pricing-heading"><div><span className="section-eyebrow"><Wifi size={16} /> TARIFICATION FORFAITAIRE TRANSPARENTE</span><h2>Nos offres Internet</h2><p>Des formules conçues pour chaque besoin à Goma.<br />Assistance locale et activation sous contrat clair.</p></div><aside><ShieldCheck size={22} /><p><strong>Un abonnement en toute clarté.</strong>Les conditions du service et de l’installation sont précisées dans votre contrat.</p></aside></div>
         <div className="stitch-pricing-grid">
+          {plansLoading && <p role="status">Chargement des bouquets…</p>}
+          {plansError && <div role="alert"><p>{plansError}</p><button type="button" className="small-button" onClick={retryPlans}>Réessayer</button></div>}
+          {!plansLoading && !plansError && !publicPlans.length && <p>Les offres seront disponibles prochainement.</p>}
           {publicPlans.map((plan, index) => {
             const featured = plan.name === 'Stream Plus';
             const premium = plan.name === 'Pro Ultra';
@@ -844,9 +872,11 @@ function PublicHome({ plans, feedback, submit, setActive, busy }) {
             </article>;
           })}
         </div>
-        {publicPlans.length === 0 && <div className="offers-unavailable"><Wifi size={24} /><div><strong>Les offres sont momentanément indisponibles.</strong><p>Contactez notre équipe pour connaître les bouquets et tarifs disponibles.</p></div><a href="#devis">Demander un devis</a></div>}
+        {!plansLoading && plansError && publicPlans.length === 0 && <div className="offers-unavailable"><Wifi size={24} /><div><strong>Les offres sont momentanément indisponibles.</strong><p>Contactez notre équipe pour connaître les bouquets et tarifs disponibles.</p></div><a href="#devis">Demander un devis</a></div>}
         <p className="pricing-footnote">Kit et frais d’installation précisés sur devis. Faisabilité technique vérifiée à votre adresse.</p>
       </section>
+
+      <PlanComparator plans={plans} loading={plansLoading} error={plansError} onChoose={plan => setForm(current => ({...current, planId:String(plan.id)}))} />
 
       <section className="technology-section" id="technologie"><div className="section-intro"><span>LA TECHNOLOGIE AU SERVICE DE VOTRE QUOTIDIEN</span><h2>La technologie sans fil<br />au service de Goma.</h2><p>À Goma, nous vous accompagnons de l’installation à votre utilisation quotidienne.</p></div><div className="public-section info-grid">
         <InfoCard icon={Building2} title="Entreprise" text="LWASIVA_NET fournit un acces Internet haut debit par liaison sans fil dans la ville de Goma." />
@@ -878,6 +908,8 @@ function PublicHome({ plans, feedback, submit, setActive, busy }) {
       </section>
 
       <CoverageZones />
+      <Partners />
+      <Publications />
 
       <section className="public-section testimonials-section" id="avis">
         <div className="section-heading">

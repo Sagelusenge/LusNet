@@ -41,6 +41,8 @@ router.use('/invoices', invoiceRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/plans', planRoutes);
+router.use('/publications', require('./publications.routes'));
+router.use('/partners', require('./partners.routes'));
 router.use('/coverage-zones', require('./coverage.routes'));
 router.use('/public', publicRoutes);
 router.use('/quotes', quoteRoutes);

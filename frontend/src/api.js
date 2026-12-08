@@ -1,5 +1,5 @@
 const DEFAULT_API_BASE_URL =
-  typeof window !== 'undefined' && window.location.hostname === 'lwasivanet.onrender.com'
+  typeof window !== 'undefined' && ['lwasivanet.onrender.com', 'lwasivanet.com', 'www.lwasivanet.com'].includes(window.location.hostname)
     ? 'https://lwasiva-net.onrender.com/api'
     : '/api';
 
@@ -44,6 +44,18 @@ export async function apiRequest(path, options = {}) {
   }
 
   return payload.data ?? payload;
+}
+
+// Share concurrent catalogue requests without caching old prices.
+let plansInFlight;
+function fetchPlans() {
+  if (!plansInFlight) {
+    plansInFlight = apiRequest('/plans').then(rows => {
+      if (!Array.isArray(rows)) throw new Error('Réponse des bouquets invalide');
+      return rows;
+    }).finally(() => { plansInFlight = null; });
+  }
+  return plansInFlight;
 }
 
 export const api = {
@@ -100,11 +112,22 @@ export const api = {
   clientSpace: () => apiRequest('/client-space/me'),
   updateClientProfile: (body) => apiRequest('/client-space/me', { method: 'PUT', body: JSON.stringify(body) }),
   summary: () => apiRequest('/dashboard/summary'),
+  publications: () => apiRequest('/publications'),
+  adminPublications: () => apiRequest('/publications/admin/all'),
+  publicationPhoto: (item) => `${API_BASE_URL}/publications/${item.id}/photo?v=${encodeURIComponent(item.updated_at || '')}`,
+  createPublication: (body) => apiRequest('/publications', { method: 'POST', body: JSON.stringify(body) }),
+  updatePublication: (id, body) => apiRequest(`/publications/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deletePublication: (id) => apiRequest(`/publications/${id}`, { method: 'DELETE' }),
+  partners: () => apiRequest('/partners'),
+  partnerLogo: (item) => `${API_BASE_URL}/partners/${item.id}/logo?v=${encodeURIComponent(item.updated_at || '')}`,
+  createPartner: (body) => apiRequest('/partners', { method: 'POST', body: JSON.stringify(body) }),
+  updatePartner: (id, body) => apiRequest(`/partners/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deletePartner: (id) => apiRequest(`/partners/${id}`, { method: 'DELETE' }),
   coverageZones: () => apiRequest('/coverage-zones'),
   createCoverageZone: (body) => apiRequest('/coverage-zones', { method: 'POST', body: JSON.stringify(body) }),
   updateCoverageZone: (id, body) => apiRequest(`/coverage-zones/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteCoverageZone: (id) => apiRequest(`/coverage-zones/${id}`, { method: 'DELETE' }),
-  plans: () => apiRequest('/plans'),
+  plans: fetchPlans,
   updatePlan: (id, body) => apiRequest(`/plans/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   correctDeadline: (id, body) => apiRequest(`/contracts/${id}/deadline`, { method: 'PATCH', body: JSON.stringify(body) }),
   clients: (search = '') => apiRequest(`/clients${search ? `?search=${encodeURIComponent(search)}` : ''}`),

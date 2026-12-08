@@ -6,7 +6,7 @@ const equipmentController = require('../controllers/equipment.controller');
 const router = express.Router();
 const staffOnly = allowRoles('admin', 'manager', 'technician');
 
-router.get('/kits', asyncHandler(equipmentController.listKits));
+router.get('/kits', authenticate, allowRoles('admin', 'manager', 'technician', 'cashier'), asyncHandler(equipmentController.listKits));
 router.post('/kits', authenticate, staffOnly, asyncHandler(equipmentController.createKit));
 router.get('/assignments', authenticate, staffOnly, asyncHandler(equipmentController.listAssignments));
 router.post('/assignments', authenticate, staffOnly, asyncHandler(equipmentController.assignEquipment));

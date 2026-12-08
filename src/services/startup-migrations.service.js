@@ -3,7 +3,7 @@ const path = require('node:path');
 
 // Only additive, repeatable migrations belong here. Never replay the initial schema
 // or seed data against an existing production database.
-const migrations = ['020_coverage_zones.sql'];
+const migrations = ['020_coverage_zones.sql', '021_partners.sql', '022_publications.sql'];
 
 async function runStartupMigrations(database) {
   for (const filename of migrations) {

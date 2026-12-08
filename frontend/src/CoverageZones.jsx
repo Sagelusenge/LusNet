@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Pencil, Trash2 } from 'lucide-react';
 import { api } from './api';
+import { CoverageSearch } from './HomeTools';
 
 const labels = { covered: 'Couverte', coming_soon: 'Bientôt disponible' };
 const emptyForm = { name: '', status: 'covered' };
@@ -77,6 +78,7 @@ export default function CoverageZones({ admin = false, canEdit = false }) {
   return <section className={admin ? 'panel coverage-zones' : 'public-section coverage-zones'} aria-labelledby={admin ? 'admin-coverage-title' : 'coverage-title'}>
     <div className="section-heading"><MapPin size={22} /><h2 id={admin ? 'admin-coverage-title' : 'coverage-title'}>{admin ? 'Zones de couverture' : 'Nos zones de couverture'}</h2></div>
     <p>{admin ? 'Ajoutez un nom de quartier et son statut. Les changements sont publiés sur l’accueil après enregistrement.' : 'Découvrez les quartiers couverts et les zones où notre réseau arrive bientôt.'}</p>
+    {!admin && <CoverageSearch zones={zones} loading={loading} error={loadError} />}
     {admin && canEdit && <form className="form-grid" onSubmit={save}>
       <label className="field"><span>Nom de la zone</span><input required maxLength={120} value={form.name} placeholder="Nom du quartier" disabled={busy} onChange={event => setForm({ ...form, name: event.target.value })} /></label>
       <label className="field"><span>Statut</span><select value={form.status} disabled={busy} onChange={event => setForm({ ...form, status: event.target.value })}>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

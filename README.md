@@ -513,3 +513,18 @@ Authorization: Bearer VOTRE_TOKEN
 Au démarrage du backend (`npm start`), la migration `020_coverage_zones.sql` est automatiquement appliquée à la base configurée, notamment Aiven via les variables `DB_*` existantes. Elle crée uniquement la table `coverage_zones` si elle manque et conserve les zones existantes à chaque redémarrage. Aucune commande manuelle ni nouvelle variable n’est nécessaire au redéploiement. En cas d’échec de connexion ou de migration, le backend s’arrête avec un message dans les logs au lieu d’annoncer un service prêt. La commande `npm run db:migrate-coverage` reste disponible pour une exécution séparée ; `npm run db:init` inclut aussi cette table pour une nouvelle installation.
 
 Dans **Zones de couverture**, les administrateurs et managers peuvent ajouter, modifier ou supprimer un quartier et choisir **Couverte** ou **Bientôt disponible**. La liste est publique sur l’accueil, actualisée au chargement, au retour sur l’onglet et toutes les 60 secondes. Aucun quartier fictif n’est prérempli.
+
+### Partenaires et chargement des bouquets
+
+La rubrique **Partenaires** permet aux administrateurs et managers de créer, modifier et supprimer un partenaire : nom obligatoire, logo PNG/JPEG/WebP de 300 Ko maximum, lien HTTP(S) facultatif. Les logos sont conservés dans MySQL/Aiven, pas sur le disque temporaire de Render. La migration additive `021_partners.sql` est exécutée automatiquement au démarrage du backend et incluse dans l’initialisation. Déployer backend et frontend ensemble. La section publique reste masquée tant qu’aucun partenaire n’est enregistré ; elle s’actualise au retour sur l’onglet et toutes les 60 secondes.
+
+Les bouquets s’affichent dès réception de leur réponse, sans attendre les avis clients. Les requêtes simultanées du catalogue sont regroupées, sans conserver de vieux prix en cache. Un état de chargement et une action Réessayer signalent les difficultés réseau. Le domaine personnalisé utilise la même API par défaut que le domaine frontend Render ; `VITE_API_BASE_URL` reste prioritaire. Ces changements ne suppriment pas un éventuel délai de démarrage du serveur chez l’hébergeur.
+
+### Actualités, conseils et outils de l’accueil
+
+- **Actualités et conseils** : administrateurs et managers créent des articles avec titre, texte, catégorie, photo facultative (PNG/JPEG/WebP, 300 Ko maximum) et visibilité brouillon/publié. Seuls les articles publiés et leurs photos sont accessibles publiquement. Les articles sont affichés sur l’accueil (50 derniers maximum), rechargés toutes les 60 secondes et au retour sur la fenêtre. La migration `022_publications.sql` est automatique au démarrage et conserve les données Aiven. Trois conseils généraux sont inclus pour démarrer, sans inventer d’actualité.
+- **Recherche de couverture** : recherche insensible aux accents et à la casse dans les zones enregistrées. Un quartier absent n’est pas présenté comme non couvert. Le formulaire de demande utilise les messages de contact existants ; la rubrique admin **Demandes de couverture** affiche toutes ces demandes avec coordonnées et texte.
+- **Comparateur** : utilise uniquement les bouquets actifs et leurs tarifs actuels, hors « Autre ». L’estimation explicite de 2/5/10 Mbps par appareil selon l’usage oriente vers l’offre la moins chère atteignant le débit estimé ; à défaut, elle invite à demander un devis. Ce n’est ni un test de débit ni une garantie de qualité. Le lien préremplit le bouquet du formulaire de devis.
+- **WhatsApp mobile** : raccourci fixe sur les pages publiques vers le contact officiel +243 980 208 012. Il ouvre une conversation avec un texte prérempli ; aucun message n’est envoyé automatiquement.
+
+Aucun module d’état du réseau ou de suivi de panne par quartier n’est ajouté.

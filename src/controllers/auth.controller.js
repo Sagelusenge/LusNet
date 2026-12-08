@@ -18,35 +18,14 @@ function signUser(user) {
 }
 
 async function register(req, res) {
-  const { fullName, phone, email, password } = req.body;
-
-  if (!fullName || !password) {
-    throw new HttpError(400, 'Le nom complet et le mot de passe sont obligatoires');
-  }
-
-  const existingUsers = await query('SELECT COUNT(*) AS total FROM users');
-  if (existingUsers[0].total > 0) {
-    throw new HttpError(403, 'Seul l administrateur peut creer des utilisateurs apres initialisation');
-  }
-
-  const passwordHash = await bcrypt.hash(password, 10);
-
-  const result = await query(
-    `INSERT INTO users (full_name, phone, email, password_hash, role)
-     VALUES (?, ?, ?, ?, ?)`,
-    [fullName, phone || null, email || null, passwordHash, 'admin']
-  );
-
-  res.status(201).json({
-    success: true,
-    data: { id: result.insertId }
-  });
+  // Bootstrap is an operator action (users:upsert-admin), never a public API.
+  throw new HttpError(403, 'La création des comptes est réservée à l’administration.');
 }
 
 async function login(req, res) {
   const { email, password } = req.body;
 
-  if (!email || !password) {
+  if (typeof email !== 'string' || email.length > 180 || typeof password !== 'string' || !password || password.length > 1024) {
     throw new HttpError(400, 'Email et mot de passe obligatoires');
   }
 

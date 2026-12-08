@@ -7,7 +7,7 @@ const pool = mysql.createPool({
   user: env.db.user,
   password: env.db.password,
   database: env.db.database,
-  ssl: env.db.ssl ? { rejectUnauthorized: false } : undefined,
+  ssl: env.db.ssl ? { rejectUnauthorized: true, ...(env.db.ca ? { ca: env.db.ca } : {}) } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,

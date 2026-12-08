@@ -10,7 +10,7 @@ async function main() {
     user: env.db.user,
     password: env.db.password,
     database: env.db.database,
-    ssl: env.db.ssl ? { rejectUnauthorized: false } : undefined,
+    ssl: env.db.ssl ? { rejectUnauthorized: true, ...(env.db.ca ? { ca: env.db.ca } : {}) } : undefined,
     multipleStatements: true
   });
   const sql = fs.readFileSync(path.join(__dirname, '..', 'database', '017_client_account_requests.sql'), 'utf8');

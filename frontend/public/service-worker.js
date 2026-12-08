@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lwasiva-net-v3';
+const CACHE_NAME = 'lwasiva-net-v4-public-only';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
@@ -22,17 +22,32 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return response;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/')))
-  );
+  const request = event.request;
+  const url = new URL(request.url);
+  // Never intercept/cache authenticated requests, API responses or other hosts.
+  if (request.method !== 'GET' || request.headers.has('Authorization') ||
+      url.origin !== self.location.origin || url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
+  const isNavigation = request.mode === 'navigate';
+  const isAsset = APP_SHELL.includes(url.pathname) || url.pathname.startsWith('/assets/');
+  if (!isNavigation && !isAsset) return;
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic' && !/no-store|private/i.test(response.headers.get('Cache-Control') || '')) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (isNavigation) {
+        const shell = await caches.match('/');
+        if (shell) return shell;
+      }
+      return Response.error();
+    }
+  })());
 });
 
 self.addEventListener('push', (event) => {

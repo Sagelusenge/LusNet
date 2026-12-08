@@ -4,13 +4,19 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { runStartupMigrations } = require('../src/services/startup-migrations.service');
 
-test('applique uniquement la migration additive de couverture à chaque démarrage', async () => {
+test('applique uniquement les migrations additives des modules publics à chaque démarrage', async () => {
   const statements = [];
   const database = { query: async sql => { statements.push(sql); } };
   await runStartupMigrations(database);
   await runStartupMigrations(database);
   const migration = await fs.readFile(path.join(__dirname, '../database/020_coverage_zones.sql'), 'utf8');
-  assert.deepEqual(statements, [migration, migration]);
+  const partners = await fs.readFile(path.join(__dirname, '../database/021_partners.sql'), 'utf8');
+  const publications = await fs.readFile(path.join(__dirname, '../database/022_publications.sql'), 'utf8');
+  assert.deepEqual(statements, [migration, partners, publications, migration, partners, publications]);
+  assert.match(publications, /^CREATE TABLE IF NOT EXISTS publications/);
+  assert.doesNotMatch(publications, /\b(DROP|TRUNCATE|DELETE|INSERT|USE)\b/i);
+  assert.match(partners, /^CREATE TABLE IF NOT EXISTS partners/);
+  assert.doesNotMatch(partners, /\b(DROP|TRUNCATE|DELETE|INSERT|USE)\b/i);
   assert.match(migration, /^CREATE TABLE IF NOT EXISTS coverage_zones/);
   assert.doesNotMatch(migration, /\b(DROP|TRUNCATE|DELETE|INSERT|USE)\b/i);
 });

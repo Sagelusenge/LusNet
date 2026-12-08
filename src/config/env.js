@@ -11,7 +11,8 @@ const env = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'lwasiva_net',
-    ssl: process.env.DB_SSL === 'true'
+    ssl: process.env.DB_SSL === 'true',
+    ca: process.env.DB_SSL_CA ? process.env.DB_SSL_CA.replace(/\\n/g, '\n') : undefined
   },
   jwt: {
     secret: process.env.JWT_SECRET || 'change_this_secret_before_production',
@@ -42,5 +43,9 @@ const env = {
     adminAddress: process.env.ADMIN_NOTIFICATION_EMAIL || process.env.SMTP_USER || ''
   }
 };
+
+if (env.nodeEnv === 'production' && (env.jwt.secret === 'change_this_secret_before_production' || env.jwt.secret.length < 32)) {
+  throw new Error('JWT_SECRET doit être défini avec au moins 32 caractères en production.');
+}
 
 module.exports = env;
