@@ -158,3 +158,14 @@ la migration échoue, le processus s’arrête avant de servir des requêtes.
 Après redéploiement du backend et du frontend : **Zones de couverture** permet aux
 administrateurs et managers de saisir un quartier et son statut **Couverte** ou
 **Bientôt disponible**. Les visiteurs retrouvent la liste sur l’accueil.
+
+
+## Adresse professionnelle
+
+Le contact officiel est `sagelusenge@lwasivanet.com`. Sur le backend Render,
+configurer `SMTP_USER`, `SMTP_REPLY_TO` et `ADMIN_NOTIFICATION_EMAIL` avec cette
+adresse, et `SMTP_FROM=LWASIVA_NET <sagelusenge@lwasivanet.com>`.
+`SMTP_HOST`, le port et `SMTP_PASS` doivent être ceux de la boîte LWS, pas ceux
+de Gmail. Le Blueprint demande désormais le serveur SMTP explicitement. Les
+variables déjà enregistrées dans Render doivent également être mises à jour.
+Le changement du contact public ne modifie aucun compte utilisateur en base.

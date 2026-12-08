@@ -33,12 +33,12 @@ const env = {
   },
   email: {
     enabled: process.env.SMTP_ENABLED === 'true',
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT || 465),
-    secure: process.env.SMTP_SECURE !== 'false',
+    secure: process.env.SMTP_SECURE === undefined ? Number(process.env.SMTP_PORT || 465) === 465 : process.env.SMTP_SECURE === 'true',
     user: process.env.SMTP_USER || '',
     password: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || 'LWASIVA_NET <sagelusenge@gmail.com>',
+    from: process.env.SMTP_FROM || 'LWASIVA_NET <sagelusenge@lwasivanet.com>',
     replyTo: process.env.SMTP_REPLY_TO || process.env.SMTP_USER || '',
     adminAddress: process.env.ADMIN_NOTIFICATION_EMAIL || process.env.SMTP_USER || ''
   }

@@ -769,7 +769,7 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
           </div>
           <div><strong>Navigation</strong><button onClick={() => navigate('home')}>Accueil</button><button data-track="offers" onClick={() => openSection('offres')}>Nos offres</button><button onClick={() => openSection('installation')}>Installation</button></div>
           <div><strong>Votre espace</strong><button data-track="login" onClick={() => navigate('login')}>Connexion</button><button data-track="register" onClick={() => navigate('register')}>Creer un compte</button><button onClick={() => openSection('contact')}>Contact</button></div>
-          <div><strong>Nous contacter</strong><a href="tel:+243980208012">+243 980 208 012</a><a href="mailto:sagelusenge@gmail.com">sagelusenge@gmail.com</a><span>Goma, Nord-Kivu</span></div>
+          <div><strong>Nous contacter</strong><a href="tel:+243980208012">+243 980 208 012</a><a href="mailto:sagelusenge@lwasivanet.com">sagelusenge@lwasivanet.com</a><span>Goma, Nord-Kivu</span></div>
         </div>
         <p className="site-measurement-note">Nous mesurons les pages vues et les clics sur les actions principales, sans cookie analytique ni identifiant de visiteur. Les préférences de non-suivi de votre navigateur sont respectées.</p>
         <div className="public-footer__bottom"><span>© {new Date().getFullYear()} LWASIVA_NET</span><a href="https://www.tiktok.com/@lwasivanet" target="_blank" rel="noopener noreferrer" aria-label="TikTok @lwasivanet (nouvel onglet)">TikTok · @lwasivanet</a><span>Connexion locale. Impact reel.</span></div>
@@ -843,7 +843,7 @@ function PublicHome({ plans, feedback, submit, setActive, busy, plansLoading, pl
         <div className="reveal-card">
           <Send size={18} />
           <span>E-mail professionnel</span>
-          <strong><a href="mailto:sagelusenge@gmail.com">sagelusenge@gmail.com</a></strong>
+          <strong><a href="mailto:sagelusenge@lwasivanet.com">sagelusenge@lwasivanet.com</a></strong>
         </div>
         <div className="reveal-card">
           <ShieldCheck size={18} />
@@ -1445,7 +1445,7 @@ function printContractDocument(item) {
               <strong>Pour l'Operateur</strong>
               <p>Nom : KITSA LUSENGE LWASIVA Sage</p>
               <p>Tel : +243 980 208 012</p>
-              <p>Email : sagelusenge@gmail.com</p>
+              <p>Email : sagelusenge@lwasivanet.com</p>
               <div class="signature-line"></div>
               <p class="small">Signature manuscrite</p>
               ${documentStamp()}
