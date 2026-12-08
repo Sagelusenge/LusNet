@@ -59,6 +59,8 @@ function fetchPlans() {
 }
 
 export const api = {
+  trackSiteEvent: (body) => fetch(`${API_BASE_URL}/analytics/events`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), credentials:'omit', keepalive:true}),
+  siteStatistics: (days) => apiRequest(`/analytics/summary?days=${days}`),
   login: (body) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   register: (body) => apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   requestClientAccount: (body) => apiRequest('/account-requests', { method: 'POST', body: JSON.stringify(body) }),

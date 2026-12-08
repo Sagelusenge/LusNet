@@ -528,3 +528,11 @@ Les bouquets s’affichent dès réception de leur réponse, sans attendre les a
 - **WhatsApp mobile** : raccourci fixe sur les pages publiques vers le contact officiel +243 980 208 012. Il ouvre une conversation avec un texte prérempli ; aucun message n’est envoyé automatiquement.
 
 Aucun module d’état du réseau ou de suivi de panne par quartier n’est ajouté.
+
+### Animations et statistiques du site
+
+Les sections publiques apparaissent au défilement avec IntersectionObserver, y compris les sections chargées après l’ouverture. Sans JavaScript/IntersectionObserver, en impression et avec la préférence de mouvements réduits, le contenu reste visible.
+
+**Statistiques du site** (admin et manager) : pages vues, clics sur les actions principales, détail par page/action et historique quotidien UTC sur 7/30/90 jours. Les pages publiques accueil/connexion/inscription seules sont mesurées. Aucun suivi des espaces authentifiés, cookie analytique, IP ou identifiant de visiteur n’est conservé dans la table. Les UUID identifient uniquement un événement et empêchent de compter deux fois la même réception. Les vues ne sont pas des visiteurs uniques ; bots, bloqueurs, préférences DNT/GPC et échecs réseau peuvent influencer les mesures. Aucun historique antérieur au déploiement ne peut être reconstitué.
+
+Migration additive automatique : `023_site_analytics.sql`. Les événements sont conservés en base (pas de purge automatique) ; le tableau affiche au maximum 90 jours. Le endpoint de collecte est validé et limité à 120 événements/minute/IP en mémoire ; la lecture est réservée à l’administration. Les échecs de collecte n’empêchent jamais la navigation. Déployer frontend et backend ensemble.

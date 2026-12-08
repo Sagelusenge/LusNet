@@ -40,6 +40,7 @@ router.use('/ghislain', ghislainRoutes);
 router.use('/invoices', invoiceRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/analytics', require('./analytics.routes'));
 router.use('/plans', planRoutes);
 router.use('/publications', require('./publications.routes'));
 router.use('/partners', require('./partners.routes'));

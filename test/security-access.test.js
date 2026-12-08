@@ -23,7 +23,7 @@ require.cache[dbPath] = {id:dbPath,filename:dbPath,loaded:true,exports:{
 }};
 const app = require('../src/app');
 const token = (id, role='admin') => jwt.sign({id,role,clientId:999},env.jwt.secret,{expiresIn:'1h',algorithm:'HS256'});
-const privatePaths=['/clients','/clients/42','/contracts','/contracts/balances','/contracts/equipment-status','/contracts/1','/invoices','/invoices/unpaid','/payments','/documents','/dashboard/summary','/equipment/kits','/users','/support/tickets','/reports/global.pdf','/publications/admin/all'];
+const privatePaths=['/analytics/summary','/clients','/clients/42','/contracts','/contracts/balances','/contracts/equipment-status','/contracts/1','/invoices','/invoices/unpaid','/payments','/documents','/dashboard/summary','/equipment/kits','/users','/support/tickets','/reports/global.pdf','/publications/admin/all'];
 test('les listes privées refusent visiteurs et clients sans lire les données métier',async()=>{
  for(const path of privatePaths){
   queries.length=0;

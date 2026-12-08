@@ -49,6 +49,8 @@ import { api, getCurrentUser, setToken, downloadGlobalReport } from './api';
 import CoverageZones from './CoverageZones';
 import Partners from './Partners';
 import Publications from './Publications';
+import SiteExperience from './SiteExperience';
+import SiteStatistics from './SiteStatistics';
 import { PlanComparator, CoverageRequests } from './HomeTools';
 import { subscriptionCountdownForContract } from './lib/subscriptions.mjs';
 
@@ -71,6 +73,7 @@ const adminNav = [
   { id: 'plans', label: 'Bouquets', icon: Gauge },
   { id: 'publications', label: 'Actualités et conseils', icon: BookOpen },
   { id: 'coverage-requests', label: 'Demandes de couverture', icon: MapPin },
+  { id: 'site-statistics', label: 'Statistiques du site', icon: BarChart3 },
   { id: 'partners', label: 'Partenaires', icon: Building2 },
   { id: 'coverage-zones', label: 'Zones de couverture', icon: MapPin },
   { id: 'invoices', label: 'Factures', icon: Receipt },
@@ -643,6 +646,7 @@ function App() {
           {!isClient && active === 'plans' && <Plans data={data} submit={submit} canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'publications' && <Publications admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'coverage-requests' && <CoverageRequests messages={data.contactMessages} />}
+          {!isClient && active === 'site-statistics' && <SiteStatistics />}
           {!isClient && active === 'partners' && <Partners admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'coverage-zones' && <CoverageZones admin canEdit={['admin', 'manager'].includes(currentUser?.role)} />}
           {!isClient && active === 'invoices' && <Invoices data={data} submit={submit} />}
@@ -713,6 +717,7 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
 
   return (
     <div className="public-shell">
+      <SiteExperience active={active} />
       <header className="public-header">
         <div className="public-header-inner">
           <div className="brand public-brand">
@@ -729,7 +734,7 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
             <button className={`nav-pill ${active === 'home' ? 'active' : ''}`} onClick={() => navigate('home')} title="Accueil" aria-label="Accueil">
               <span>Accueil</span>
             </button>
-            <button onClick={() => openSection('offres')} className="nav-pill optional-nav" title="Nos offres">
+            <button data-track="offers" onClick={() => openSection('offres')} className="nav-pill optional-nav" title="Nos offres">
               <span>Offres</span>
             </button>
             <button onClick={() => openSection('installation')} className="nav-pill optional-nav" title="Installation et suivi">
@@ -745,10 +750,10 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
             <button className="public-icon-button theme-toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title="Changer le theme" aria-label="Changer le theme">
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
-            <button className={`nav-pill login-nav ${active === 'login' ? 'active' : ''}`} onClick={() => navigate('login')} title="Connexion" aria-label="Connexion">
+            <button className={`nav-pill login-nav ${active === 'login' ? 'active' : ''}`} data-track="login" onClick={() => navigate('login')} title="Connexion" aria-label="Connexion">
               <span>Connexion</span>
             </button>
-            <button className={`nav-pill register-nav ${active === 'register' ? 'active' : ''}`} onClick={() => navigate('register')} title="Creer un compte" aria-label="Creer un compte">
+            <button className={`nav-pill register-nav ${active === 'register' ? 'active' : ''}`} data-track="register" onClick={() => navigate('register')} title="Creer un compte" aria-label="Creer un compte">
               <span>Creer un compte</span>
             </button>
           </nav>
@@ -762,10 +767,11 @@ function PublicShell({ active, setActive, toast, theme, setTheme, children }) {
             <CompanyLogo />
             <div className="footer-brand-description"><p>Internet local, fiable et suivi pour les foyers et entreprises de Goma.</p><span>Votre satisfaction, notre priorité.</span></div>
           </div>
-          <div><strong>Navigation</strong><button onClick={() => navigate('home')}>Accueil</button><button onClick={() => openSection('offres')}>Nos offres</button><button onClick={() => openSection('installation')}>Installation</button></div>
-          <div><strong>Votre espace</strong><button onClick={() => navigate('login')}>Connexion</button><button onClick={() => navigate('register')}>Creer un compte</button><button onClick={() => openSection('contact')}>Contact</button></div>
+          <div><strong>Navigation</strong><button onClick={() => navigate('home')}>Accueil</button><button data-track="offers" onClick={() => openSection('offres')}>Nos offres</button><button onClick={() => openSection('installation')}>Installation</button></div>
+          <div><strong>Votre espace</strong><button data-track="login" onClick={() => navigate('login')}>Connexion</button><button data-track="register" onClick={() => navigate('register')}>Creer un compte</button><button onClick={() => openSection('contact')}>Contact</button></div>
           <div><strong>Nous contacter</strong><a href="tel:+243980208012">+243 980 208 012</a><a href="mailto:sagelusenge@gmail.com">sagelusenge@gmail.com</a><span>Goma, Nord-Kivu</span></div>
         </div>
+        <p className="site-measurement-note">Nous mesurons les pages vues et les clics sur les actions principales, sans cookie analytique ni identifiant de visiteur. Les préférences de non-suivi de votre navigateur sont respectées.</p>
         <div className="public-footer__bottom"><span>© {new Date().getFullYear()} LWASIVA_NET</span><a href="https://www.tiktok.com/@lwasivanet" target="_blank" rel="noopener noreferrer" aria-label="TikTok @lwasivanet (nouvel onglet)">TikTok · @lwasivanet</a><span>Connexion locale. Impact reel.</span></div>
       </footer>
       <a className="mobile-whatsapp" href="https://wa.me/243980208012?text=Bonjour%20LwasivaNet%2C%20je%20souhaite%20des%20informations." target="_blank" rel="noopener noreferrer" aria-label="Contacter LwasivaNet sur WhatsApp (nouvel onglet)"><MessageSquare size={20} />WhatsApp</a>

@@ -12,7 +12,10 @@ test('applique uniquement les migrations additives des modules publics à chaque
   const migration = await fs.readFile(path.join(__dirname, '../database/020_coverage_zones.sql'), 'utf8');
   const partners = await fs.readFile(path.join(__dirname, '../database/021_partners.sql'), 'utf8');
   const publications = await fs.readFile(path.join(__dirname, '../database/022_publications.sql'), 'utf8');
-  assert.deepEqual(statements, [migration, partners, publications, migration, partners, publications]);
+  const analytics = await fs.readFile(path.join(__dirname, '../database/023_site_analytics.sql'), 'utf8');
+  assert.deepEqual(statements, [migration, partners, publications, analytics, migration, partners, publications, analytics]);
+  assert.match(analytics, /^CREATE TABLE IF NOT EXISTS site_analytics_events/);
+  assert.doesNotMatch(analytics, /\b(DROP|TRUNCATE|DELETE|INSERT|USE)\b/i);
   assert.match(publications, /^CREATE TABLE IF NOT EXISTS publications/);
   assert.doesNotMatch(publications, /\b(DROP|TRUNCATE|DELETE|INSERT|USE)\b/i);
   assert.match(partners, /^CREATE TABLE IF NOT EXISTS partners/);

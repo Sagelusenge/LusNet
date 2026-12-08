@@ -384,3 +384,12 @@ html,body { overflow-x:clip; }
   .public-footer { padding-bottom:100px; }
   .coverage-search { padding:16px; }
 }
+
+.scroll-reveal { opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; }
+.scroll-reveal.scroll-reveal-visible, .scroll-reveal:focus-within { opacity:1; transform:none; }
+.site-measurement-note { color:inherit; opacity:.85; font-size:12px; line-height:1.7; max-width:800px; }
+@media(prefers-reduced-motion:reduce) {
+  .scroll-reveal { opacity:1; transform:none; transition:none; }
+  html { scroll-behavior:auto; }
+}
+@media print { .scroll-reveal { opacity:1; transform:none; } }

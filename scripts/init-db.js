@@ -25,7 +25,8 @@ const files = [
   path.join(__dirname, '..', 'database', '019_contract_deadline_corrections.sql'),
   path.join(__dirname, '..', 'database', '020_coverage_zones.sql'),
   path.join(__dirname, '..', 'database', '021_partners.sql'),
-  path.join(__dirname, '..', 'database', '022_publications.sql')
+  path.join(__dirname, '..', 'database', '022_publications.sql'),
+  path.join(__dirname, '..', 'database', '023_site_analytics.sql')
 ];
 
 async function tableExists(connection, tableName) {
