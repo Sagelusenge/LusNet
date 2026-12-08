@@ -1,8 +1,8 @@
-const CACHE_NAME = 'lwasiva-net-v4-public-only';
+const CACHE_NAME = 'lwasiva-net-v5-public-only';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
-  '/app-icon.svg'
+  '/favicon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -62,8 +62,8 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'LWASIVA_NET';
   const options = {
     body: payload.body || 'Vous avez une nouvelle notification.',
-    icon: payload.icon || '/app-icon.svg',
-    badge: payload.badge || '/app-icon.svg',
+    icon: payload.icon || '/favicon.png',
+    badge: payload.badge || '/favicon.png',
     tag: payload.tag || 'lwasiva-net-notification',
     renotify: true,
     requireInteraction: Boolean(payload.requireInteraction),

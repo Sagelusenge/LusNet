@@ -30,7 +30,7 @@ test('le nouveau service worker efface les anciennes copies en cache',async()=>{
  const handlers={};const deleted=[];
  vm.runInNewContext(fs.readFileSync('frontend/public/service-worker.js','utf8'),{
   self:{addEventListener:(type,fn)=>{handlers[type]=fn;},clients:{claim(){}}},
-  caches:{keys:async()=>['lwasiva-net-v3','lwasiva-net-v4-public-only'],delete:async key=>{deleted.push(key);}}
+  caches:{keys:async()=>['lwasiva-net-v3','lwasiva-net-v5-public-only'],delete:async key=>{deleted.push(key);}}
  });
  let completion;
  handlers.activate({waitUntil:promise=>{completion=promise;}});

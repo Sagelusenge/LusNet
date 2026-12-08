@@ -134,8 +134,8 @@ async function testWebPush(req, res) {
   const result = await sendToUser(req.user.id, {
     title: 'LWASIVA_NET - Test notification',
     body: 'Les notifications d echeance sont correctement activees sur cet appareil.',
-    icon: '/app-icon.svg',
-    badge: '/app-icon.svg',
+    icon: '/favicon.png',
+    badge: '/favicon.png',
     tag: `web-push-test-${req.user.id}`,
     url: '/',
     urgent: false
@@ -211,8 +211,8 @@ async function sendAppMessage(req, res) {
   await Promise.all(users.map((user) => sendToUser(user.id, {
     title,
     body,
-    icon: '/app-icon.svg',
-    badge: '/app-icon.svg',
+    icon: '/favicon.png',
+    badge: '/favicon.png',
     tag: `app-message-${result.insertId}`,
     url: '/',
     urgent: false

@@ -45,3 +45,12 @@ Sources :
 - https://developers.google.com/search/docs/fundamentals/seo-starter-guide
 - https://render.com/docs/configure-other-dns
 - https://aide.lws.fr/base/Noms-de-domaine/Gerer-un-nom-de-domaine/Gestion-des-zones-DNS
+
+## Favicon
+
+L’image fournie dans `frontend/public` est copiée sans modification dans
+`frontend/public/favicon.png`. Cette adresse stable est déclarée dans le HTML
+et le manifeste de l’application. Après déploiement, vérifier que
+https://lwasivanet.com/favicon.png affiche bien le logo, puis demander une nouvelle
+exploration de l’accueil dans Search Console. Google décide de son affichage ;
+la mise à jour peut prendre plusieurs jours à plusieurs semaines.

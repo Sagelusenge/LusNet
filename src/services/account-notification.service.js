@@ -28,8 +28,8 @@ async function notifyAdminsOfRequest(request) {
     ...admins.map((admin) => sendToUser(admin.id, {
       title,
       body,
-      icon: '/app-icon.svg',
-      badge: '/app-icon.svg',
+      icon: '/favicon.png',
+      badge: '/favicon.png',
       tag: `account-request-${request.id}`,
       url: '/?section=users',
       urgent: true,
@@ -69,8 +69,8 @@ async function notifyAdminsOfDecision(request, approved, reviewerName) {
     ...admins.map((admin) => sendToUser(admin.id, {
       title,
       body,
-      icon: '/app-icon.svg',
-      badge: '/app-icon.svg',
+      icon: '/favicon.png',
+      badge: '/favicon.png',
       tag: `account-decision-${request.id}`,
       url: '/?section=users',
       urgent: false

@@ -81,8 +81,8 @@ function deadlinePayload(contract, alertDay) {
   return {
     title: alertDay === 0 ? 'Echeance abonnement aujourd hui' : `Echeance abonnement J-${alertDay}`,
     body: `${contract.client_name} - ${contract.plan_name} ${timing} (${expirationDate}).`,
-    icon: '/app-icon.svg',
-    badge: '/app-icon.svg',
+    icon: '/favicon.png',
+    badge: '/favicon.png',
     tag: `deadline-${contract.contract_id}-${contract.expiration_date}-${alertDay}`,
     url: '/',
     urgent: alertDay <= 1,
