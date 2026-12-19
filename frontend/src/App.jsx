@@ -2074,11 +2074,11 @@ function Contracts({ data, submit, canClearSignature = false }) {
               </div>
               <div className="quote-actions">
                 <button className="icon-button" title="Imprimer contrat" onClick={() => printContractDocument(item)}><Printer size={17} /></button>
-                {canClearSignature && item.client_signed_at && <button className="icon-button danger" title="Supprimer la signature client — il devra signer à nouveau" onClick={() => {
+                {canClearSignature && item.client_signed_at && <button className="small-button danger" title="Supprimer la signature client — il devra signer à nouveau" onClick={() => {
                   if (window.confirm(`Supprimer la signature client du contrat ${item.contract_number} ? Le client devra signer à nouveau.`)) {
                     submit(() => api.clearClientContractSignature(item.contract_id), 'Signature supprimée. Le client devra signer à nouveau.');
                   }
-                }}><Trash2 size={17} /></button>}
+                }}><Trash2 size={16} />Retirer signature</button>}
                 <button className="icon-button" title="Modifier" onClick={() => editContract(item)}><Pencil size={17} /></button>
                 <button className="icon-button" title={item.status === 'suspendu' ? 'Reactiver et reprendre le compteur' : 'Activer'} onClick={() => submit(() => item.status === 'suspendu' ? api.restoreContract(item.contract_id) : api.updateContract(item.contract_id, { status: 'actif' }), item.status === 'suspendu' ? 'Contrat reactive, echeance reprise' : 'Contrat active')}><CheckCircle2 size={17} /></button>
                 {item.status !== 'suspendu' && <button className="icon-button" title="Suspendre et figer le compteur" onClick={() => submit(() => api.suspendContract(item.contract_id), 'Contrat suspendu, echeance figee')}><X size={17} /></button>}
