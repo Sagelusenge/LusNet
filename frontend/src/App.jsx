@@ -2426,6 +2426,8 @@ function Budget({ data, submit }) {
   const isEditing = Boolean(form.id);
   const summary = data.budgetSummary?.summary || {};
   const categories = data.budgetCategories.filter((item) => item.type === form.entryType);
+  const selectedCategory = categories.find((category) => String(category.id) === String(form.categoryId));
+  const materialExpense = form.entryType === 'depense' && /matériel|materiel/i.test(selectedCategory?.name || '');
 
   function edit(item) {
     setForm({
@@ -2455,7 +2457,7 @@ function Budget({ data, submit }) {
           { value: 'depense', label: 'Depense / argent sorti' }
         ]} />
         <SelectInput label="Categorie" value={form.categoryId} onChange={(categoryId) => setForm({ ...form, categoryId })} options={categories.map((category) => ({ value: category.id, label: category.name }))} />
-        <TextInput label="Libelle simple" value={form.title} onChange={(title) => setForm({ ...form, title })} />
+        <TextInput label={materialExpense ? 'Type de matériel' : 'Libellé'} placeholder={materialExpense ? 'Ex. Point d’accès, routeur, antenne…' : ''} value={form.title} onChange={(title) => setForm({ ...form, title })} />
         <TextInput label="Montant USD" type="number" value={form.amountUsd} onChange={(amountUsd) => setForm({ ...form, amountUsd })} />
         <TextInput label="Date" type="date" value={form.entryDate} onChange={(entryDate) => setForm({ ...form, entryDate })} />
         <SelectInput label="Methode" value={form.paymentMethod} onChange={(paymentMethod) => setForm({ ...form, paymentMethod })} options={['especes', 'airtel_money', 'mpesa', 'orange_money', 'banque', 'autre']} />
@@ -3084,6 +3086,15 @@ function Reports({ data, canExportGlobal }) {
   const now = new Date();
   const [selectedPaymentClientId, setSelectedPaymentClientId] = useState('all');
   const [activeReportId, setActiveReportId] = useState('client-payments');
+  const [clientFinancials, setClientFinancials] = useState({ rows: [], totals: {} });
+  const [clientFinancialsError, setClientFinancialsError] = useState('');
+  useEffect(() => {
+    let active = true;
+    api.clientFinancialReports()
+      .then(result => { if (active) setClientFinancials(result); })
+      .catch(error => { if (active) setClientFinancialsError(error.message); });
+    return () => { active = false; };
+  }, []);
   const formatReportDate = (value, includeTime = false) => {
     if (!value) return '-';
     const date = new Date(value);
@@ -3117,6 +3128,15 @@ function Reports({ data, canExportGlobal }) {
   if (clientPaymentRows.length > 0) clientPaymentRows.push(['', '', '', '', '', '', 'TOTAL PAYE', money(selectedClientPaymentTotal)]);
 
   const reports = [
+    {
+      title: 'Abonnements et matériel par client',
+      icon: Boxes,
+      columns: ['Code', 'Client', 'Contrats', 'Abonnement payé estimé*', 'Coût matériel', 'Matériel payé', 'Reste matériel'],
+      rows: [
+        ...clientFinancials.rows.map(item => [item.client_code, item.client_name, item.contract_count, money(item.subscription_paid_usd), money(item.equipment_total_usd), money(item.equipment_paid_usd), money(item.equipment_remaining_usd)]),
+        ...(clientFinancials.rows.length ? [['', 'TOTAL', '', money(clientFinancials.totals.subscription_paid_usd), money(clientFinancials.totals.equipment_total_usd), money(clientFinancials.totals.equipment_paid_usd), money(clientFinancials.totals.equipment_remaining_usd)]] : [])
+      ]
+    },
     {
       title: 'Rapport echeances abonnements',
       icon: Timer,
@@ -3213,6 +3233,7 @@ function Reports({ data, canExportGlobal }) {
   ];
 
   const reportDescriptions = {
+    'Abonnements et matériel par client': 'Montants payés sur les factures d’abonnement, coût et paiements du matériel, et solde matériel restant. Le matériel est ventilé depuis les échéances matériel enregistrées.',
     'Rapport echeances abonnements': 'Anticiper les expirations et les renouvellements.',
     'Clients en ordre avec le kit': 'Identifier les kits totalement regles.',
     'Clients avec reste kit': 'Suivre les soldes materiel encore ouverts.',
@@ -3244,6 +3265,7 @@ function Reports({ data, canExportGlobal }) {
 
   return (
     <>
+      {clientFinancialsError && <div className="panel" role="alert">Le rapport abonnement et matériel n’a pas pu être chargé : {clientFinancialsError}</div>}
       {canExportGlobal && <section className="panel global-report-panel"><PanelHeader icon={FileText} title="Rapport global de l’entreprise" /><p>Tous les mois depuis les premières opérations enregistrées : recettes, dépenses, solde de trésorerie, clients, contrats et annexes complètes de tous les modules.</p><p className="muted">Matériel soldé ou restant à payer par client, répartition des contrats et suivi des factures. Les paiements et le budget restent distincts pour éviter les doubles comptes. Export réservé à l’administrateur.</p><button className="primary-button" disabled={exporting} onClick={exportGlobal}><FileText size={18} />{exporting ? 'Génération du PDF…' : 'Télécharger le rapport global PDF'}</button>{exportError && <p role="alert">{exportError}</p>}</section>}
       <section className="reports-hero">
         <div>
@@ -3319,6 +3341,7 @@ function Reports({ data, canExportGlobal }) {
         columns={activeReportId === 'client-payments' ? ['Date', 'Reference', 'Contrat', 'Facture', 'Type', 'Methode', 'Transaction', 'Montant'] : activeReport.columns}
         rows={activeReport.rows}
       />
+      {activeReport.title === 'Abonnements et matériel par client' && <p className="muted">* Estimation fondée sur les montants payés sur les factures d’abonnement, plafonnés au montant d’abonnement facturé et diminués des paiements matériel identifiés. Les paiements sur facture ne sont pas ventilés ligne par ligne dans les données ; si une facture inclut aussi l’installation ou d’autres frais, le montant abonnement peut donc être approximatif. Les paiements sans facture ne sont pas inclus.</p>}
     </>
   );
 }
@@ -3438,11 +3461,11 @@ function QuickForm({ title, icon, children, onSubmit }) {
   );
 }
 
-function TextInput({ label, value, onChange, type = 'text' }) {
+function TextInput({ label, value, onChange, type = 'text', placeholder }) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
   return <label className="field"><span>{label}</span><div className={isPassword ? 'password-input' : 'text-input-wrap'}>
-    <input type={isPassword && visible ? 'text' : type} value={value ?? ''} onChange={event => onChange(event.target.value)} />
+    <input type={isPassword && visible ? 'text' : type} value={value ?? ''} placeholder={placeholder} onChange={event => onChange(event.target.value)} />
     {isPassword && <button type="button" className="password-toggle" aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} onClick={() => setVisible(v => !v)}>{visible ? <EyeOff size={19} /> : <Eye size={19} />}</button>}
   </div></label>;
 }
