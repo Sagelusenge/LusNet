@@ -1463,7 +1463,7 @@ function printContractDocument(item) {
               <p class="small">Signature manuscrite</p>
               ${documentStamp()}
             </div>
-            <div class="signature-box"><strong>Pour le Client</strong><p>Nom : ${text(item.client_name)}</p><p>Date : ${clientSignedAt}</p><p>Signature precedee de la mention "Lu et approuve"</p>${clientSignature ? `<img src="${clientSignature}" alt="Signature du client" style="width:195px;height:70px;object-fit:contain;filter:drop-shadow(0 0 0.35px #1247c5)" />` : '<div class="signature-line"></div>'}</div>
+            <div class="signature-box"><strong>Pour le Client</strong><p>Nom : ${text(item.client_name)}</p><p>Date : ${clientSignedAt}</p><p>Signature precedee de la mention "Lu et approuve"</p>${clientSignature ? `<img src="${clientSignature}" alt="Signature du client" style="display:block;width:250px;max-width:100%;height:90px;object-fit:contain;object-position:left center;filter:drop-shadow(0 0 0.35px #1247c5)" />` : '<div class="signature-line"></div>'}</div>
           </section>
           <footer class="footer">LWASIVA_NET - Contrat imprime par l'administration</footer>
         </main>
