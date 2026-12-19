@@ -672,7 +672,7 @@ function App() {
           {isClient && active === 'client-deadline' && <ClientDeadline contract={clientActiveContract} countdown={clientCountdown} />}
           {isClient && active === 'client-profile' && <ClientProfile data={data.clientSpace} submit={submit} />}
           {isClient && active === 'client-payments' && <ClientPayments data={data.clientSpace} />}
-          {isClient && active === 'client-contracts' && <ClientContracts data={data.clientSpace} submit={submit} />}
+          {isClient && active === 'client-contracts' && <ClientContracts data={data.clientSpace} submit={submit} busy={busy} />}
           {!isClient && active === 'correspondences' && <Correspondences data={data} submit={submit} />}
           {isClient && active === 'client-invoices' && <ClientInvoices data={data.clientSpace} />}
           {isClient && active === 'client-complaints' && <ClientComplaints data={data.clientSpace} submit={submit} />}
@@ -1874,7 +1874,7 @@ function clientDocumentRecord(item, data) {
   return Object.fromEntries(Object.entries({ ...item, client_name:data.client?.full_name || '', client_phone:data.client?.phone || '', client_address:data.client?.address || '', contract_number:item.contract_number || contract?.contract_number || '' }).map(([key,value]) => [key,typeof value === 'string' ? escapeReportCell(value) : value]));
 }
 
-function SignaturePad({ onChange }) {
+function SignaturePad({ onChange, disabled = false }) {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   useEffect(() => {
@@ -1888,26 +1888,27 @@ function SignaturePad({ onChange }) {
     return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
   }
   function start(event) {
+    if (disabled) return;
     event.preventDefault(); drawing.current = true; event.currentTarget.setPointerCapture(event.pointerId);
     const ctx = canvasRef.current.getContext('2d'); const p = point(event); ctx.beginPath(); ctx.moveTo(p.x,p.y);
   }
   function move(event) {
-    if (!drawing.current) return;
+    if (!drawing.current || disabled) return;
     const ctx = canvasRef.current.getContext('2d'); const p = point(event); ctx.lineTo(p.x,p.y); ctx.stroke();
     onChange(canvasRef.current.toDataURL('image/png'));
   }
-  function clear() { const canvas=canvasRef.current; canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height); onChange(''); }
-  return <div className="signature-pad-wrap"><canvas ref={canvasRef} className="signature-pad" width="720" height="180" aria-label="Zone pour signer avec le doigt ou la souris" onPointerDown={start} onPointerMove={move} onPointerUp={()=>{drawing.current=false;}} onPointerCancel={()=>{drawing.current=false;}}/><div><small>Signez ici avec votre doigt, un stylet ou la souris.</small><button type="button" className="small-button" onClick={clear}>Effacer</button></div></div>;
+  function clear() { if (disabled) return; const canvas=canvasRef.current; canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height); onChange(''); }
+  return <div className="signature-pad-wrap"><canvas ref={canvasRef} className={`signature-pad ${disabled ? 'signature-pad-disabled' : ''}`} width="720" height="180" aria-label="Zone pour signer avec le doigt ou la souris" aria-disabled={disabled} onPointerDown={start} onPointerMove={move} onPointerUp={()=>{drawing.current=false;}} onPointerCancel={()=>{drawing.current=false;}}/><div><small>{disabled ? 'Envoi de la signature en cours…' : 'Signez ici avec votre doigt, un stylet ou la souris. Vous pouvez effacer et recommencer avant l’envoi.'}</small><button type="button" className="small-button" disabled={disabled} onClick={clear}>Effacer</button></div></div>;
 }
 
-function ClientContracts({ data, submit }) {
+function ClientContracts({ data, submit, busy = false }) {
   const [signatures, setSignatures] = useState({});
   const [accepted, setAccepted] = useState({});
   return <div className="client-contracts-list"><div className="panel"><PanelHeader icon={FileText} title="Mes contrats" />
     {data.contracts.length === 0 ? <p className="muted">Aucun contrat enregistré pour le moment.</p> : data.contracts.map(item => <article className="client-contract-card" key={item.id}>
       <div className="client-contract-heading"><div><strong>{item.contract_number}</strong><span>{item.plan_name} · {item.status}</span></div><button className="small-button" onClick={() => printContractDocument(clientDocumentRecord(item,data))}><Printer size={16} />Lire / imprimer le contrat</button></div>
       <details className="contract-clauses"><summary>Lire les clauses principales du contrat</summary><p><b>Service :</b> accès Internet selon le bouquet choisi et l’adresse renseignée au contrat.</p><p><b>Équipement :</b> le matériel reste propriété de LWASIVA_NET jusqu’au paiement complet.</p><p><b>Usage :</b> la revente ou le partage commercial de la connexion est interdit.</p><p><b>Paiement :</b> l’abonnement est payable d’avance à l’échéance indiquée au contrat. Un retard prolongé peut entraîner la suspension du service.</p><p><b>Durée et résiliation :</b> contrat à durée indéterminée, avec les modalités et délais prévus dans le document complet.</p><p>Veuillez lire le document complet avant de signer.</p></details>
-      {item.client_signed_at ? <p className="signed-notice"><CheckCircle2 size={17}/>Contrat signé le {dateText(item.client_signed_at)}. Votre signature est jointe au document.</p> : <div className="contract-sign-box"><strong>Après lecture de toutes les clauses, vous pouvez signer ici depuis votre téléphone.</strong><SignaturePad onChange={value=>setSignatures(previous=>({...previous,[item.id]:value}))}/><label className="contract-consent"><input type="checkbox" checked={Boolean(accepted[item.id])} onChange={event=>setAccepted(previous=>({...previous,[item.id]:event.target.checked}))}/><span>Je confirme avoir lu et compris toutes les clauses du contrat, et je l’accepte.</span></label><button className="primary-button" disabled={!signatures[item.id] || !accepted[item.id]} onClick={()=>submit(()=>api.signClientContract(item.id,{signatureData:signatures[item.id],acceptedClauses:true}),'Contrat signé avec succès.')}>Signer le contrat</button></div>}
+      {item.client_signed_at ? <p className="signed-notice"><CheckCircle2 size={17}/>Contrat signé le {dateText(item.client_signed_at)}. Votre signature est jointe au document.</p> : <div className="contract-sign-box"><strong>Après lecture de toutes les clauses, vous pouvez signer ici depuis votre téléphone.</strong><SignaturePad disabled={busy} onChange={value=>setSignatures(previous=>({...previous,[item.id]:value}))}/><label className="contract-consent"><input type="checkbox" disabled={busy} checked={Boolean(accepted[item.id])} onChange={event=>setAccepted(previous=>({...previous,[item.id]:event.target.checked}))}/><span>Je confirme avoir lu et compris toutes les clauses du contrat, et je l’accepte.</span></label><button className="primary-button" disabled={busy || !signatures[item.id] || !accepted[item.id]} onClick={()=>submit(()=>api.signClientContract(item.id,{signatureData:signatures[item.id],acceptedClauses:true}),'Contrat signé avec succès.')}>{busy ? 'Envoi en cours…' : 'Signer le contrat'}</button></div>}
     </article>)}</div></div>;
 }
 
