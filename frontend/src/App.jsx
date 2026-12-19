@@ -1458,12 +1458,12 @@ function printContractDocument(item) {
               <p>Nom : KITSA LUSENGE LWASIVA Sage</p>
               <p>Tel : +243 980 208 012</p>
               <p>Email : sagelusenge@lwasivanet.com</p>
+              <img src="${new URL('/signature-operator.png', window.location.origin).href}" alt="Signature du représentant" style="display:block;position:relative;z-index:2;width:125px;height:55px;object-fit:contain;object-position:left center;margin:0 0 2px" />
               <div class="signature-line"></div>
               <p class="small">Signature manuscrite</p>
-              <img src="${new URL('/signature-operator.png', window.location.origin).href}" alt="Signature du représentant" style="position:absolute;right:0;bottom:3px;width:150px;height:68px;object-fit:contain;z-index:2" />
               ${documentStamp()}
             </div>
-            <div class="signature-box"><strong>Pour le Client</strong><p>Nom : ${text(item.client_name)}</p><p>Date : ${clientSignedAt}</p><p>Signature precedee de la mention "Lu et approuve"</p>${clientSignature ? `<img src="${clientSignature}" alt="Signature du client" style="width:190px;height:70px;object-fit:contain" />` : '<div class="signature-line"></div>'}</div>
+            <div class="signature-box"><strong>Pour le Client</strong><p>Nom : ${text(item.client_name)}</p><p>Date : ${clientSignedAt}</p><p>Signature precedee de la mention "Lu et approuve"</p>${clientSignature ? `<img src="${clientSignature}" alt="Signature du client" style="width:195px;height:70px;object-fit:contain;filter:drop-shadow(0 0 0.35px #1247c5)" />` : '<div class="signature-line"></div>'}</div>
           </section>
           <footer class="footer">LWASIVA_NET - Contrat imprime par l'administration</footer>
         </main>
@@ -1880,7 +1880,7 @@ function SignaturePad({ onChange }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
-    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1247c5';
+    ctx.lineWidth = 2.9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1247c5';
   }, []);
   function point(event) {
     const canvas = canvasRef.current;
