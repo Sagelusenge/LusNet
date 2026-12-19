@@ -305,6 +305,38 @@ td { font-size:14px; border-color:var(--line); }
 }
 /* Unified client workspace and accessible sign-in controls. */
 .public-header .public-brand-copy { display:none !important; }
+
+/* Keep the public home page content inside narrow phone screens. */
+@media (max-width: 560px) {
+  .hero,
+  .hero-content,
+  .hero-content h1,
+  .hero-actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hero-content h1 span:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-kicker {
+    max-width: 100%;
+    height: auto;
+    padding-block: 7px;
+    flex-wrap: wrap;
+    line-height: 1.4;
+    border-radius: 16px;
+  }
+
+  .hero-actions > * {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .password-input { position:relative; width:100%; }
 .password-input input,.text-input-wrap input { width:100%; }
 .password-input input { padding-right:48px; }
