@@ -103,24 +103,24 @@ export default function Correspondences({ data, submit }) {
     const client = data.clients.find(item => String(item.id) === String(letter.client_id || clientId));
     const recipientDetails = [client?.address, client?.phone, client?.email].filter(Boolean).map(value => `<span>${esc(value)}</span>`).join('');
     const content = `<html><head><meta charset="utf-8"><title>${esc(letter.title)}</title><style>
-      *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#29333c;font:11pt/1.65 Arial,Helvetica,sans-serif}
-      .sheet{position:relative;display:flex;flex-direction:column;width:210mm;min-height:297mm;margin:24px auto;padding:17mm 20mm;background:#fff;box-shadow:0 8px 34px #10213b20}
-      .logo-header{height:138px;display:flex;align-items:flex-start;justify-content:flex-start;margin-bottom:18px}
-      .logo{display:block;width:285px;height:138px;object-fit:contain;object-position:left top}
-      .address-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin:0 0 14px;color:#59636d;font-size:9pt;line-height:1.5}
+      *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#29333c;font:11pt/1.6 Arial,Helvetica,sans-serif}
+      .sheet{position:relative;display:flex;flex-direction:column;width:210mm;min-height:297mm;margin:24px auto;padding:8mm 20mm 12mm;background:#fff;box-shadow:0 8px 34px #10213b20}
+      .logo-header{height:82px;display:flex;align-items:flex-start;justify-content:flex-start;margin-bottom:10px}
+      .logo{display:block;width:310px;height:82px;object-fit:cover;object-position:center 50%}
+      .address-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin:0 0 8px;color:#59636d;font-size:9pt;line-height:1.45}
       .sender{display:grid;gap:1px}.sender strong,.recipient strong{color:#2e3940;font-size:10pt}.sender-label,.recipient-label{margin-bottom:2px;color:#66717a;font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.55px}
       .recipient{display:grid;justify-items:end;text-align:right;gap:1px}.recipient span{max-width:100%}
-      .date{text-align:right;margin:7px 0 21px;color:#606a73;font-size:9.5pt}
-      .subject{margin:0 0 20px;color:#313b42;font-size:11pt;font-style:italic;font-weight:700}
-      .body{white-space:pre-line;text-align:justify;line-height:1.72;overflow-wrap:anywhere}.body p{margin:0 0 12px}
-      .sign{position:relative;align-self:flex-start;width:280px;min-height:145px;margin:27px 0 12px;text-align:left;break-inside:avoid}
+      .date{text-align:right;margin:5px 0 14px;color:#606a73;font-size:9.5pt}
+      .subject{margin:0 0 13px;color:#313b42;font-size:11pt;font-style:italic;font-weight:700}
+      .body{white-space:pre-line;text-align:justify;line-height:1.62;overflow-wrap:anywhere}.body p{margin:0 0 10px}
+      .sign{position:relative;align-self:flex-start;width:280px;min-height:145px;margin:18px 0 8px;text-align:left;break-inside:avoid}
       .sign .stamp{position:absolute;z-index:1;left:53px;top:37px;width:62px;height:62px;border:1.6px solid #263f7c;border-radius:50%;color:#263f7c;display:grid;place-content:center;text-align:center;line-height:1.12;font:bold 7pt/1.1 Arial,sans-serif;transform:rotate(-10deg);opacity:.34}
       .stamp:before{content:"";position:absolute;inset:5px;border:1px solid #263f7c;border-radius:50%}
       .signatory{position:relative;z-index:2;width:230px}.sign img{display:block;width:132px;height:68px;object-fit:contain;object-position:left center;margin:0 0 0 2px}
       .name{position:relative;z-index:2;display:inline-block;min-width:185px;border-top:1px solid #66738a;padding-top:5px;color:#29374e;font:9pt/1.4 Arial,sans-serif}.name b{font-weight:700}
-      .footer{margin-top:auto;padding-top:9px;border-top:1px solid #dce4ef;color:#7b8798;font:8pt/1.4 Arial,sans-serif;display:flex;justify-content:space-between;gap:12px}
-      @page{size:A4;margin:0}@media print{body{background:#fff}.sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:17mm 20mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-      @media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:24px}.logo-header{height:112px;margin-bottom:14px}.logo{width:235px;height:112px}.address-grid{grid-template-columns:1fr;gap:12px}.recipient{justify-items:start;text-align:left}.date{text-align:left}.sign{max-width:100%}}
+      .footer{margin-top:auto;padding-top:7px;border-top:1px solid #dce4ef;color:#7b8798;font:8pt/1.4 Arial,sans-serif;display:flex;justify-content:space-between;gap:12px}
+      @page{size:A4;margin:0}@media print{body{background:#fff}.sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:8mm 20mm 12mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+      @media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:20px}.logo-header{height:68px;margin-bottom:10px}.logo{width:min(310px,100%);height:68px}.address-grid{grid-template-columns:1fr;gap:10px}.recipient{justify-items:start;text-align:left}.date{text-align:left}.sign{max-width:100%}}
     </style></head><body><main class="sheet">
       <header class="logo-header"><img class="logo" src="${location.origin}/lwasivanet-logo.jpeg" alt="Logo LWASIVA_NET"></header>
       <div class="address-grid"><div class="sender"><strong>LWASIVA_NET</strong><span>Goma, Nord-Kivu, RDC</span><span>+243 980 208 012</span><span>sagelusenge@lwasivanet.com</span></div><div class="recipient"><strong>${esc(letter.recipient_name)}</strong>${recipientDetails}</div></div>
