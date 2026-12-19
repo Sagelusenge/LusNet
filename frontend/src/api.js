@@ -146,6 +146,7 @@ export const api = {
   suspendContract: (id, body = {}) => apiRequest(`/contracts/${id}/suspend`, { method: 'POST', body: JSON.stringify(body) }),
   restoreContract: (id, body = {}) => apiRequest(`/contracts/${id}/restore`, { method: 'POST', body: JSON.stringify(body) }),
   deleteContract: (id) => apiRequest(`/contracts/${id}`, { method: 'DELETE' }),
+  clearClientContractSignature: (id) => apiRequest(`/contracts/${id}/signature`, { method: 'DELETE' }),
   balances: () => apiRequest('/contracts/balances'),
   equipmentStatus: () => apiRequest('/contracts/equipment-status'),
   invoices: () => apiRequest('/invoices'),

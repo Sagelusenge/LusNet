@@ -34,31 +34,32 @@ export default function Correspondences({ data, submit }) {
   }
   function printLetter(letter = { recipient_name: recipient, title, body }) {
     const date = letter.created_at ? new Date(letter.created_at).toLocaleDateString('fr-FR', { timeZone: 'Africa/Lubumbashi', day: 'numeric', month: 'long', year: 'numeric' }) : today();
+    const client = data.clients.find(item => String(item.id) === String(letter.client_id || clientId));
+    const recipientDetails = [client?.address, client?.phone, client?.email].filter(Boolean).map(value => `<span>${esc(value)}</span>`).join('');
     const content = `<html><head><meta charset="utf-8"><title>${esc(letter.title)}</title><style>
-      *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#233047;font:11.5pt/1.65 Arial,Helvetica,sans-serif}
-      .sheet{position:relative;display:flex;flex-direction:column;width:210mm;min-height:297mm;margin:24px auto;padding:19mm 21mm;background:#fff;box-shadow:0 8px 34px #10213b20}
-      .head{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:22px;padding:0 0 17px;border-bottom:3px solid #0758c9;position:relative}
-      .head:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:#b8c9e0}
-      .logo{width:190px;height:126px;object-fit:contain;display:block}
-      .identity{border-left:1px solid #d8e0eb;padding:8px 0 8px 22px}.identity .eyebrow{color:#0758c9;font:bold 8pt/1.3 Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
-      .company{margin:7px 0 5px;color:#12284a;font:bold 20pt/1.15 Arial,sans-serif;letter-spacing:.3px}.identity p{margin:2px 0;color:#54637a;font-size:9.5pt;line-height:1.45}
-      .date{text-align:right;margin:28px 0 18px;color:#4c5b71;font-size:10.5pt}
-      .recipient{align-self:flex-end;min-width:250px;max-width:75%;padding:12px 16px;border-left:3px solid #0758c9;background:#f5f8fc;margin:0 0 26px}
-      .recipient-label{display:block;margin-bottom:4px;color:#64738a;font:bold 8pt Arial,sans-serif;text-transform:uppercase;letter-spacing:.8px}.recipient strong{color:#1d2b43;font-size:12pt}
-      .subject{margin:0 0 23px;padding:0 0 12px;border-bottom:1px solid #dce4ef;color:#1b2b46;font-size:12pt}.subject b{color:#0758c9;text-transform:uppercase;font-size:9pt;letter-spacing:.6px;margin-right:7px}
-      .salutation{margin:0 0 12px;font-weight:600}.body{white-space:pre-line;text-align:justify;line-height:1.8;overflow-wrap:anywhere}.body p{margin:0 0 13px}
-      .sign{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;width:270px;min-height:132px;margin:35px 0 0 auto;text-align:center;break-inside:avoid}
-      .sign .stamp{flex:0 0 62px;width:62px;height:62px;margin:0 0 34px;border:1.6px solid #263f7c;border-radius:50%;color:#263f7c;display:grid;place-content:center;line-height:1.12;font:bold 7pt/1.1 Arial,sans-serif;transform:rotate(-10deg);opacity:.78;position:relative}
+      *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#29333c;font:11pt/1.65 Arial,Helvetica,sans-serif}
+      .sheet{position:relative;display:flex;flex-direction:column;width:210mm;min-height:297mm;margin:24px auto;padding:17mm 20mm;background:#fff;box-shadow:0 8px 34px #10213b20}
+      .logo-header{height:100px;display:flex;align-items:flex-start;justify-content:flex-start;margin-bottom:18px}
+      .logo{display:block;width:190px;height:100px;object-fit:contain;object-position:left top}
+      .address-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin:0 0 14px;color:#59636d;font-size:9pt;line-height:1.5}
+      .sender{display:grid;gap:1px}.sender strong,.recipient strong{color:#2e3940;font-size:10pt}.sender-label,.recipient-label{margin-bottom:2px;color:#66717a;font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.55px}
+      .recipient{display:grid;justify-items:end;text-align:right;gap:1px}.recipient span{max-width:100%}
+      .date{text-align:right;margin:7px 0 21px;color:#606a73;font-size:9.5pt}
+      .subject{margin:0 0 20px;color:#313b42;font-size:11pt;font-style:italic;font-weight:700}
+      .body{white-space:pre-line;text-align:justify;line-height:1.72;overflow-wrap:anywhere}.body p{margin:0 0 12px}
+      .sign{position:relative;align-self:flex-start;width:280px;min-height:145px;margin:27px 0 12px;text-align:left;break-inside:avoid}
+      .sign .stamp{position:absolute;z-index:1;left:53px;top:37px;width:62px;height:62px;border:1.6px solid #263f7c;border-radius:50%;color:#263f7c;display:grid;place-content:center;text-align:center;line-height:1.12;font:bold 7pt/1.1 Arial,sans-serif;transform:rotate(-10deg);opacity:.34}
       .stamp:before{content:"";position:absolute;inset:5px;border:1px solid #263f7c;border-radius:50%}
-      .signatory{width:190px}.sign img{display:block;width:142px;height:72px;margin:0 auto -2px;object-fit:contain}
-      .name{border-top:1px solid #66738a;padding-top:6px;color:#29374e;font:9pt/1.4 Arial,sans-serif}.name b{font-weight:700}
-      .footer{margin-top:auto;padding-top:12px;border-top:1px solid #dce4ef;color:#7b8798;font:8pt/1.4 Arial,sans-serif;display:flex;justify-content:space-between;gap:12px}
-      @page{size:A4;margin:0}@media print{body{background:#fff}.sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:19mm 21mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-      @media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:24px}.head{grid-template-columns:140px 1fr;gap:10px}.logo{width:140px;height:100px}.identity{padding-left:12px}.company{font-size:17pt}.recipient{max-width:100%;min-width:0}}
+      .signatory{position:relative;z-index:2;width:230px}.sign img{display:block;width:132px;height:68px;object-fit:contain;object-position:left center;margin:0 0 0 2px}
+      .name{position:relative;z-index:2;display:inline-block;min-width:185px;border-top:1px solid #66738a;padding-top:5px;color:#29374e;font:9pt/1.4 Arial,sans-serif}.name b{font-weight:700}
+      .footer{margin-top:auto;padding-top:9px;border-top:1px solid #dce4ef;color:#7b8798;font:8pt/1.4 Arial,sans-serif;display:flex;justify-content:space-between;gap:12px}
+      @page{size:A4;margin:0}@media print{body{background:#fff}.sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:17mm 20mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+      @media screen and (max-width:760px){.sheet{width:100%;min-height:100vh;margin:0;padding:24px}.logo-header{height:82px;margin-bottom:14px}.logo{width:155px;height:82px}.address-grid{grid-template-columns:1fr;gap:12px}.recipient{justify-items:start;text-align:left}.date{text-align:left}.sign{max-width:100%}}
     </style></head><body><main class="sheet">
-      <header class="head"><img class="logo" src="${location.origin}/lwasivanet-logo.jpeg" alt="Logo LWASIVA_NET"><div class="identity"><span class="eyebrow">Courrier officiel</span><h1 class="company">LWASIVA_NET</h1><p>Fournisseur d’accès Internet · Goma, Nord-Kivu, RDC</p><p>+243 980 208 012 · sagelusenge@lwasivanet.com</p></div></header>
-      <p class="date">Goma, le ${date}</p><div class="recipient"><span class="recipient-label">À l’attention de</span><strong>${esc(letter.recipient_name)}</strong></div>
-      <h2 class="subject"><b>Objet</b> ${esc(letter.title)}</h2><p class="salutation">Madame, Monsieur,</p><div class="body">${esc(letter.body)}</div>
+      <header class="logo-header"><img class="logo" src="${location.origin}/lwasivanet-logo.jpeg" alt="Logo LWASIVA_NET"></header>
+      <div class="address-grid"><div class="sender"><span class="sender-label">Expéditeur</span><strong>LWASIVA_NET</strong><span>Goma, Nord-Kivu, RDC</span><span>+243 980 208 012</span><span>sagelusenge@lwasivanet.com</span></div><div class="recipient"><span class="recipient-label">Destinataire</span><strong>${esc(letter.recipient_name)}</strong>${recipientDetails}</div></div>
+      <p class="date">Goma, le ${date}</p>
+      <p class="subject">Objet : ${esc(letter.title)}</p><div class="body">${esc(letter.body)}</div>
       <section class="sign"><div class="stamp">LWASIVA<br>NET<br>GOMA · RDC</div><div class="signatory"><img src="${location.origin}/signature-operator.png" alt="Signature du représentant"><div class="name"><b>KITSA LUSENGE LWASIVA Sage</b><br>Représentant de LWASIVA_NET</div></div></section>
       <footer class="footer"><span>LWASIVA_NET · Goma, Nord-Kivu</span><span>Courrier destiné à ${esc(letter.recipient_name)}</span></footer>
     </main><script>window.onload=()=>{window.focus();window.print()}</script></body></html>`;

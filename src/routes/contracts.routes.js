@@ -19,6 +19,7 @@ router.get('/:id', asyncHandler(contractsController.getContract));
 router.post('/', asyncHandler(contractsController.createContract));
 router.put('/:id', asyncHandler(contractsController.updateContract));
 router.delete('/:id', asyncHandler(contractsController.deleteContract));
+router.delete('/:id/signature', allowRoles('admin'), asyncHandler(contractsController.clearClientSignature));
 router.patch('/:id/status', asyncHandler(contractsController.updateContractStatus));
 router.patch('/:id/deadline', allowRoles('admin', 'manager'), asyncHandler(async (req, res) => {
   await require('../services/deadline-correction.service').correctDeadline(req.params.id, req.body, req.user.id);

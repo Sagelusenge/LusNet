@@ -251,6 +251,12 @@ async function deleteContract(req, res) {
   res.json({ success: true, message: 'Contrat supprime' });
 }
 
+async function clearClientSignature(req, res) {
+  const result = await query('DELETE FROM client_contract_signatures WHERE contract_id = ?', [req.params.id]);
+  if (!result.affectedRows) throw new HttpError(404, 'Aucune signature client enregistrée sur ce contrat.');
+  res.json({ success: true, message: 'Signature supprimée. Le client pourra signer à nouveau.' });
+}
+
 async function listContractBalances(req, res) {
   const rows = await query('SELECT * FROM vw_contract_balances ORDER BY balance_usd DESC');
   res.json({ success: true, data: rows });
@@ -279,6 +285,7 @@ module.exports = {
   createContract,
   updateContract,
   deleteContract,
+  clearClientSignature,
   updateContractStatus,
   listContractBalances,
   listEquipmentStatus,
