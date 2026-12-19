@@ -50,7 +50,7 @@ export default function Publications({admin = false, canEdit = false}) {
   }
   if(admin) return <section className="panel">
     <h2>Actualités et conseils</h2><p>Préparez un brouillon ou publiez un article sur l’accueil. La photo est facultative.</p>
-    {canEdit && <form className="form-grid" onSubmit={e=>{e.preventDefault();mutate(()=>id===null?api.createPublication({...form,photo}):api.updatePublication(id,{...form,photo}),form.published?'Article publié sur l’accueil.':'Brouillon enregistré.');}}>
+    {canEdit && <form className="form-grid publication-form" onSubmit={e=>{e.preventDefault();mutate(()=>id===null?api.createPublication({...form,photo}):api.updatePublication(id,{...form,photo}),form.published?'Article publié sur l’accueil.':'Brouillon enregistré.');}}>
       <label className="field"><span>Titre</span><input required maxLength={160} value={form.title} disabled={busy} onChange={e=>setForm({...form,title:e.target.value})}/></label>
       <label className="field"><span>Rubrique</span><select value={form.category} disabled={busy} onChange={e=>setForm({...form,category:e.target.value})}><option value="news">Actualité</option><option value="advice">Conseil pratique</option></select></label>
       <label className="field field-wide"><span>Texte</span><textarea rows={7} required maxLength={12000} value={form.body} disabled={busy} onChange={e=>setForm({...form,body:e.target.value})}/></label>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { safePrintDocument } from './lib/print-security.mjs';
 import {
   Eye,
@@ -18,6 +18,7 @@ import {
   Home,
   Moon,
   LogIn,
+  Mail,
   LogOut,
   Menu,
   Pencil,
@@ -51,6 +52,7 @@ import Partners from './Partners';
 import Publications from './Publications';
 import SiteExperience from './SiteExperience';
 import SiteStatistics from './SiteStatistics';
+import Correspondences from './Correspondences';
 import { PlanComparator, CoverageRequests } from './HomeTools';
 import { subscriptionCountdownForContract } from './lib/subscriptions.mjs';
 
@@ -68,6 +70,7 @@ const adminNav = [
   { id: 'admin-dashboard', label: 'Dashboard', icon: Home },
   { id: 'quotes', label: 'Devis', icon: ClipboardList },
   { id: 'clients', label: 'Clients', icon: Users },
+  { id: 'correspondences', label: 'Correspondance', icon: Mail },
   { id: 'contracts', label: 'Contrats', icon: FileText },
   { id: 'countdowns', label: 'Echeances', icon: Timer },
   { id: 'plans', label: 'Bouquets', icon: Gauge },
@@ -98,6 +101,7 @@ const adminNav = [
 
 const clientNav = [
   { id: 'client-space', label: 'Mon espace', icon: Home },
+  { id: 'client-deadline', label: 'Échéance', icon: Timer },
   { id: 'client-contracts', label: 'Mes contrats', icon: FileText },
   { id: 'client-invoices', label: 'Mes factures', icon: Receipt },
   { id: 'client-payments', label: 'Mes reçus', icon: BadgeDollarSign },
@@ -345,7 +349,11 @@ function App() {
   const isLoggedIn = Boolean(tokenState);
   const isClient = currentUser?.role === 'client';
   const profileName = isClient ? data.clientSpace.client?.full_name || currentUser?.fullName : currentUser?.fullName;
-  const navItems = isClient ? clientNav : adminNav;
+  const clientActiveContract = data.clientSpace.contracts.find(contract => contract.status === 'actif') || data.clientSpace.contracts[0];
+  const clientCountdown = clientActiveContract ? subscriptionCountdownForContract(clientActiveContract, data.clientSpace.invoices) : null;
+  const navItems = isClient
+    ? clientNav.map(item => item.id === 'client-deadline' && clientCountdown ? { ...item, label: `Échéance · ${clientCountdown.isPaused ? 'pause' : `${Math.max(0, clientCountdown.days)} j`}` } : item)
+    : adminNav.filter(item => item.id !== 'correspondences' || ['admin', 'manager'].includes(currentUser?.role));
   const flatNavItems = useMemo(() => navItems.flatMap((item) => item.children || [item]), [navItems]);
 
   useEffect(() => {
@@ -661,9 +669,11 @@ function App() {
           {!isClient && active === 'notifications' && <Notifications data={data} submit={submit} />}
           {!isClient && active === 'users' && <UsersAdmin data={data} submit={submit} />}
           {isClient && active === 'client-space' && <ClientSpace data={data.clientSpace} messages={data.appMessages} setActive={setActive} />}
+          {isClient && active === 'client-deadline' && <ClientDeadline contract={clientActiveContract} countdown={clientCountdown} />}
           {isClient && active === 'client-profile' && <ClientProfile data={data.clientSpace} submit={submit} />}
           {isClient && active === 'client-payments' && <ClientPayments data={data.clientSpace} />}
-          {isClient && active === 'client-contracts' && <ClientContracts data={data.clientSpace} />}
+          {isClient && active === 'client-contracts' && <ClientContracts data={data.clientSpace} submit={submit} />}
+          {!isClient && active === 'correspondences' && <Correspondences data={data} submit={submit} />}
           {isClient && active === 'client-invoices' && <ClientInvoices data={data.clientSpace} />}
           {isClient && active === 'client-complaints' && <ClientComplaints data={data.clientSpace} submit={submit} />}
         </section>
@@ -1373,6 +1383,8 @@ function printContractDocument(item) {
   const equipmentInitial = Number(item.equipment_initial_payment_usd || 20);
   const equipmentMonthly = item.equipment_monthly_payment_usd;
   const equipmentPaidInFull = Boolean(item.equipment_paid_in_full);
+  const clientSignature = typeof item.client_signature_data === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(item.client_signature_data) ? item.client_signature_data : '';
+  const clientSignedAt = item.client_signed_at ? dateText(item.client_signed_at) : '..... / ..... / 202...';
   const html = `
     <html>
       <head><title>${item.contract_number}</title>${documentStyles()}</head>
@@ -1448,9 +1460,10 @@ function printContractDocument(item) {
               <p>Email : sagelusenge@lwasivanet.com</p>
               <div class="signature-line"></div>
               <p class="small">Signature manuscrite</p>
+              <img src="${new URL('/signature-operator.png', window.location.origin).href}" alt="Signature du représentant" style="position:absolute;right:0;bottom:3px;width:150px;height:68px;object-fit:contain;z-index:2" />
               ${documentStamp()}
             </div>
-            <div class="signature-box"><strong>Pour le Client</strong><p>Nom : ${text(item.client_name)}</p><p>Date : ..... / ..... / 202...</p><p>Signature precedee de la mention "Lu et approuve"</p></div>
+            <div class="signature-box"><strong>Pour le Client</strong><p>Nom : ${text(item.client_name)}</p><p>Date : ${clientSignedAt}</p><p>Signature precedee de la mention "Lu et approuve"</p>${clientSignature ? `<img src="${clientSignature}" alt="Signature du client" style="width:190px;height:70px;object-fit:contain" />` : '<div class="signature-line"></div>'}</div>
           </section>
           <footer class="footer">LWASIVA_NET - Contrat imprime par l'administration</footer>
         </main>
@@ -1786,6 +1799,12 @@ function FeedbackAdmin({ data, submit }) {
   );
 }
 
+function ClientDeadline({ contract, countdown }) {
+  if (!contract || !countdown) return <section className="panel"><PanelHeader icon={Timer} title="Échéance de mon abonnement"/><p className="muted">Aucune échéance n’est définie pour le moment. Contactez l’administration si vous pensez qu’il s’agit d’une erreur.</p></section>;
+  const value = countdown.isPaused ? 'En pause' : countdown.remainingMs <= 0 ? `Échéance dépassée de ${countdown.days} jour(s)` : `${countdown.days} jour(s) restants`;
+  return <section className="panel deadline-detail"><PanelHeader icon={Timer} title="Échéance de mon abonnement"/><div className="deadline-count"><strong>{value}</strong><span>{countdown.isPaused ? 'Le compteur est suspendu temporairement.' : `Date de fin estimée : ${countdown.expiresAt.toLocaleDateString('fr-FR', { timeZone: 'Africa/Lubumbashi', day: 'numeric', month: 'long', year: 'numeric' })}`}</span></div><div className="client-status-list"><div><span>Contrat</span><strong>{contract.contract_number}</strong></div><div><span>Bouquet</span><strong>{contract.plan_name}</strong></div><div><span>Statut</span><strong>{contract.status}</strong></div></div></section>;
+}
+
 function ClientSpace({ data, messages = [], setActive }) {
   const activeContract = data.contracts.find(c => c.status === 'actif') || data.contracts[0];
   const countdown = activeContract ? subscriptionCountdownForContract(activeContract, data.invoices) : null;
@@ -1855,8 +1874,41 @@ function clientDocumentRecord(item, data) {
   return Object.fromEntries(Object.entries({ ...item, client_name:data.client?.full_name || '', client_phone:data.client?.phone || '', client_address:data.client?.address || '', contract_number:item.contract_number || contract?.contract_number || '' }).map(([key,value]) => [key,typeof value === 'string' ? escapeReportCell(value) : value]));
 }
 
-function ClientContracts({ data }) {
-  return <TablePanel title="Mes contrats" icon={FileText} columns={['Numéro','Bouquet','Statut','Document']} rows={data.contracts.map(item => [item.contract_number,item.plan_name,item.status,<button className="small-button" onClick={() => printContractDocument(clientDocumentRecord(item,data))}><Printer size={16} />Imprimer</button>])} />;
+function SignaturePad({ onChange }) {
+  const canvasRef = useRef(null);
+  const drawing = useRef(false);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1247c5';
+  }, []);
+  function point(event) {
+    const canvas = canvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
+  }
+  function start(event) {
+    event.preventDefault(); drawing.current = true; event.currentTarget.setPointerCapture(event.pointerId);
+    const ctx = canvasRef.current.getContext('2d'); const p = point(event); ctx.beginPath(); ctx.moveTo(p.x,p.y);
+  }
+  function move(event) {
+    if (!drawing.current) return;
+    const ctx = canvasRef.current.getContext('2d'); const p = point(event); ctx.lineTo(p.x,p.y); ctx.stroke();
+    onChange(canvasRef.current.toDataURL('image/png'));
+  }
+  function clear() { const canvas=canvasRef.current; canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height); onChange(''); }
+  return <div className="signature-pad-wrap"><canvas ref={canvasRef} className="signature-pad" width="720" height="180" aria-label="Zone pour signer avec le doigt ou la souris" onPointerDown={start} onPointerMove={move} onPointerUp={()=>{drawing.current=false;}} onPointerCancel={()=>{drawing.current=false;}}/><div><small>Signez ici avec votre doigt, un stylet ou la souris.</small><button type="button" className="small-button" onClick={clear}>Effacer</button></div></div>;
+}
+
+function ClientContracts({ data, submit }) {
+  const [signatures, setSignatures] = useState({});
+  const [accepted, setAccepted] = useState({});
+  return <div className="client-contracts-list"><div className="panel"><PanelHeader icon={FileText} title="Mes contrats" />
+    {data.contracts.length === 0 ? <p className="muted">Aucun contrat enregistré pour le moment.</p> : data.contracts.map(item => <article className="client-contract-card" key={item.id}>
+      <div className="client-contract-heading"><div><strong>{item.contract_number}</strong><span>{item.plan_name} · {item.status}</span></div><button className="small-button" onClick={() => printContractDocument(clientDocumentRecord(item,data))}><Printer size={16} />Lire / imprimer le contrat</button></div>
+      <details className="contract-clauses"><summary>Lire les clauses principales du contrat</summary><p><b>Service :</b> accès Internet selon le bouquet choisi et l’adresse renseignée au contrat.</p><p><b>Équipement :</b> le matériel reste propriété de LWASIVA_NET jusqu’au paiement complet.</p><p><b>Usage :</b> la revente ou le partage commercial de la connexion est interdit.</p><p><b>Paiement :</b> l’abonnement est payable d’avance à l’échéance indiquée au contrat. Un retard prolongé peut entraîner la suspension du service.</p><p><b>Durée et résiliation :</b> contrat à durée indéterminée, avec les modalités et délais prévus dans le document complet.</p><p>Veuillez lire le document complet avant de signer.</p></details>
+      {item.client_signed_at ? <p className="signed-notice"><CheckCircle2 size={17}/>Contrat signé le {dateText(item.client_signed_at)}. Votre signature est jointe au document.</p> : <div className="contract-sign-box"><strong>Après lecture de toutes les clauses, vous pouvez signer ici depuis votre téléphone.</strong><SignaturePad onChange={value=>setSignatures(previous=>({...previous,[item.id]:value}))}/><label className="contract-consent"><input type="checkbox" checked={Boolean(accepted[item.id])} onChange={event=>setAccepted(previous=>({...previous,[item.id]:event.target.checked}))}/><span>Je confirme avoir lu et compris toutes les clauses du contrat, et je l’accepte.</span></label><button className="primary-button" disabled={!signatures[item.id] || !accepted[item.id]} onClick={()=>submit(()=>api.signClientContract(item.id,{signatureData:signatures[item.id],acceptedClauses:true}),'Contrat signé avec succès.')}>Signer le contrat</button></div>}
+    </article>)}</div></div>;
 }
 
 function ClientInvoices({ data }) {

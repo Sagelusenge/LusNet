@@ -15,6 +15,8 @@ async function getMySpace(req, res) {
   const contracts = await query(
     `SELECT
        c.*,
+       cs.signature_data AS client_signature_data,
+       cs.signed_at AS client_signed_at,
        ip.name AS plan_name,
        ip.bandwidth_mbps,
        COALESCE(c.custom_monthly_price_usd, ip.monthly_price_usd) AS monthly_price_usd,
@@ -36,6 +38,7 @@ async function getMySpace(req, res) {
        END AS current_suspended_at
      FROM contracts c
      INNER JOIN internet_plans ip ON ip.id = c.plan_id
+     LEFT JOIN client_contract_signatures cs ON cs.contract_id = c.id
      WHERE c.client_id = ?
      ORDER BY c.created_at DESC`,
     [req.user.clientId]
@@ -130,7 +133,24 @@ async function updateMyProfile(req, res) {
   res.json({ success: true, message: 'Profil client mis a jour' });
 }
 
+async function signMyContract(req, res) {
+  ensureClient(req);
+  const { signatureData, acceptedClauses } = req.body;
+  if (acceptedClauses !== true) throw new HttpError(400, 'Veuillez confirmer que vous avez lu et accepté les clauses du contrat.');
+  if (typeof signatureData !== 'string' || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signatureData) || signatureData.length > 500000) {
+    throw new HttpError(400, 'La signature est invalide. Veuillez la refaire.');
+  }
+  const result = await query(`INSERT INTO client_contract_signatures (contract_id, signature_data, signed_at, signature_ip)
+      SELECT c.id, ?, NOW(), ? FROM contracts c
+      WHERE c.id = ? AND c.client_id = ? AND c.status <> 'resilie'
+      ON DUPLICATE KEY UPDATE signature_data = VALUES(signature_data), signed_at = VALUES(signed_at), signature_ip = VALUES(signature_ip)`,
+    [signatureData, req.ip || null, req.params.contractId, req.user.clientId]);
+  if (!result.affectedRows) throw new HttpError(404, 'Contrat introuvable ou résilié.');
+  res.json({ success: true, message: 'Contrat signé et enregistré.' });
+}
+
 module.exports = {
   getMySpace,
-  updateMyProfile
+  updateMyProfile,
+  signMyContract
 };

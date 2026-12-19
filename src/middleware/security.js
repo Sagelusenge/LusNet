@@ -22,7 +22,14 @@ function makeLimiter(limit, message, skipSuccessfulRequests = false) {
   return rateLimit({ windowMs: 15 * 60 * 1000, limit, standardHeaders: 'draft-8', legacyHeaders:false,
     skipSuccessfulRequests, message:{success:false,message} });
 }
-const loginLimiter = makeLimiter(30, 'Trop de tentatives de connexion. Réessayez dans 15 minutes.', true);
+const loginLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: { success: false, message: 'Trop de tentatives de connexion. Réessayez dans une minute.' }
+});
 const publicWriteLimiter = makeLimiter(30, 'Trop de demandes. Réessayez dans 15 minutes.');
 function noStore(req,res,next) {
   res.set('Cache-Control','no-store');

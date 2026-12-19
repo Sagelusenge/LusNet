@@ -33,6 +33,7 @@ router.use('/auth', authRoutes);
 router.use('/budget', budgetRoutes);
 router.use('/clients', clientRoutes);
 router.use('/contracts', contractRoutes);
+router.use('/correspondences', require('./correspondences.routes'));
 router.use('/dashboard', dashboardRoutes);
 router.use('/documents', documentRoutes);
 router.use('/equipment', equipmentRoutes);

@@ -32,9 +32,12 @@ async function listContracts(req, res) {
              AND ss.restored_at IS NULL
          ), c.updated_at)
          ELSE NULL
-       END AS current_suspended_at
+       END AS current_suspended_at,
+       ccs.signature_data AS client_signature_data,
+       ccs.signed_at AS client_signed_at
      FROM vw_active_contracts vc
      INNER JOIN contracts c ON c.id = vc.contract_id
+     LEFT JOIN client_contract_signatures ccs ON ccs.contract_id = vc.contract_id
      ORDER BY vc.activated_at DESC, vc.contract_id DESC`
   );
   res.json({ success: true, data: await attachDeadlineDetails(rows) });

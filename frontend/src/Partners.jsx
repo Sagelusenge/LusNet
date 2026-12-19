@@ -57,7 +57,7 @@ export default function Partners({ admin = false, canEdit = false }) {
   return <section className={admin ? 'panel partners-section' : 'public-section partners-section'} aria-labelledby={admin ? 'partners-admin-title' : 'partners-title'}>
     <h2 id={admin ? 'partners-admin-title' : 'partners-title'}>{admin ? 'Partenaires' : 'Nos partenaires'}</h2>
     <p>{admin ? 'Ajoutez une entreprise avec son logo et, si disponible, le lien de son site. Elle apparaîtra sur l’accueil.' : 'Les entreprises et partenaires qui nous accompagnent.'}</p>
-    {admin && canEdit && <form className="form-grid" onSubmit={event => { event.preventDefault(); mutate(() => id === null ? api.createPartner({...form,logo}) : api.updatePartner(id,{...form,logo}), 'Partenaire enregistré et publié sur l’accueil.'); }}>
+    {admin && canEdit && <form className="form-grid partner-form" onSubmit={event => { event.preventDefault(); mutate(() => id === null ? api.createPartner({...form,logo}) : api.updatePartner(id,{...form,logo}), 'Partenaire enregistré et publié sur l’accueil.'); }}>
       <label className="field"><span>Nom de l’entreprise ou du partenaire</span><input required maxLength={120} value={form.name} disabled={busy} onChange={e => setForm({...form,name:e.target.value})} /></label>
       <label className="field"><span>Lien du site (facultatif)</span><input type="url" placeholder="https://exemple.com" maxLength={2048} value={form.websiteUrl} disabled={busy} onChange={e => setForm({...form,websiteUrl:e.target.value})} /></label>
       <label className="field"><span>Logo · PNG, JPEG ou WebP · 300 Ko maximum</span><input ref={file} type="file" accept="image/png,image/jpeg,image/webp" required={id === null && !logo} disabled={busy} onChange={chooseLogo} /></label>
