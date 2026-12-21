@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ClipboardList,
+  Download,
   FileText,
   Gauge,
   Home,
@@ -53,6 +54,7 @@ import Publications from './Publications';
 import SiteExperience from './SiteExperience';
 import SiteStatistics from './SiteStatistics';
 import Correspondences from './Correspondences';
+import Backup from './Backup';
 import { PlanComparator, CoverageRequests } from './HomeTools';
 import { subscriptionCountdownForContract } from './lib/subscriptions.mjs';
 
@@ -93,6 +95,7 @@ const adminNav = [
   },
   { id: 'equipment', label: 'Materiel', icon: Router },
   { id: 'reports', label: 'Rapports', icon: BarChart3 },
+  { id: 'backup', label: 'Sauvegarde Excel', icon: Download },
   { id: 'support', label: 'Support', icon: Ticket },
   { id: 'feedback', label: 'Appreciations', icon: MessageSquare },
   { id: 'notifications', label: 'Notifications', icon: Send },
@@ -353,7 +356,7 @@ function App() {
   const clientCountdown = clientActiveContract ? subscriptionCountdownForContract(clientActiveContract, data.clientSpace.invoices) : null;
   const navItems = isClient
     ? clientNav.map(item => item.id === 'client-deadline' && clientCountdown ? { ...item, label: `Échéance · ${clientCountdown.isPaused ? 'pause' : `${Math.max(0, clientCountdown.days)} j`}` } : item)
-    : adminNav.filter(item => item.id !== 'correspondences' || ['admin', 'manager'].includes(currentUser?.role));
+    : adminNav.filter(item => (item.id !== 'correspondences' || ['admin', 'manager'].includes(currentUser?.role)) && (item.id !== 'backup' || currentUser?.role === 'admin'));
   const flatNavItems = useMemo(() => navItems.flatMap((item) => item.children || [item]), [navItems]);
 
   useEffect(() => {
@@ -664,6 +667,7 @@ function App() {
           {!isClient && active === 'ghislain-budget' && <GhislainWorkspace data={data} submit={submit} mode="budget" />}
           {!isClient && active === 'equipment' && <Equipment data={data} submit={submit} />}
           {!isClient && active === 'reports' && <Reports data={data} canExportGlobal={currentUser?.role === 'admin'} />}
+          {!isClient && active === 'backup' && currentUser?.role === 'admin' && <Backup data={data} />}
           {!isClient && active === 'support' && <Support data={data} submit={submit} />}
           {!isClient && active === 'feedback' && <FeedbackAdmin data={data} submit={submit} />}
           {!isClient && active === 'notifications' && <Notifications data={data} submit={submit} />}
