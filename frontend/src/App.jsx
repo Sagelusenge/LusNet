@@ -2736,6 +2736,10 @@ function printGhislainBudgetSheet(item) {
 function GhislainWorkspace({ data, submit, mode }) {
   const [cashbookForm, setCashbookForm] = useState(emptyGhislainCashbookForm);
   const [budgetForm, setBudgetForm] = useState(emptyGhislainBudgetForm);
+  const [cashbookTypeFilter, setCashbookTypeFilter] = useState('');
+  const [cashbookMethodFilter, setCashbookMethodFilter] = useState('');
+  const [budgetTypeFilter, setBudgetTypeFilter] = useState('');
+  const [budgetCategoryFilter, setBudgetCategoryFilter] = useState('');
   const cashbookSummary = data.ghislainSummary?.cashbook || { total_entrees_usd: 0, total_sorties_usd: 0, solde_usd: 0 };
   const budgetSummary = data.ghislainSummary?.budget || { total_prevu_usd: 0, total_realise_usd: 0, ecart_usd: 0 };
   const byCategory = data.ghislainSummary?.byCategory || [];
@@ -2744,6 +2748,45 @@ function GhislainWorkspace({ data, submit, mode }) {
   const isCashbook = mode === 'cashbook';
   const cashbookEditing = Boolean(cashbookForm.id);
   const budgetEditing = Boolean(budgetForm.id);
+  const filteredCashbookEntries = cashbookEntries.filter(item =>
+    (!cashbookTypeFilter || item.movement_type === cashbookTypeFilter) &&
+    (!cashbookMethodFilter || (item.payment_method || '__sans_methode__') === cashbookMethodFilter)
+  );
+  const cashbookMethods = [...new Set(cashbookEntries
+    .filter(item => !cashbookTypeFilter || item.movement_type === cashbookTypeFilter)
+    .map(item => item.payment_method || '__sans_methode__'))]
+    .sort((a, b) => a.localeCompare(b, 'fr'));
+  const filteredBudgetEntries = budgetEntries.filter(item =>
+    (!budgetTypeFilter || item.entry_type === budgetTypeFilter) &&
+    (!budgetCategoryFilter || (item.category || '__sans_categorie__') === budgetCategoryFilter)
+  );
+  const budgetCategories = [...new Set(budgetEntries
+    .filter(item => !budgetTypeFilter || item.entry_type === budgetTypeFilter)
+    .map(item => item.category || '__sans_categorie__'))]
+    .sort((a, b) => a.localeCompare(b, 'fr'));
+  const filteredCashbookSummary = filteredCashbookEntries.reduce((summary, item) => {
+    const amount = Number(item.amount_usd || 0);
+    if (item.movement_type === 'entree') summary.total_entrees_usd += amount;
+    if (item.movement_type === 'sortie') summary.total_sorties_usd += amount;
+    summary.solde_usd = summary.total_entrees_usd - summary.total_sorties_usd;
+    return summary;
+  }, { total_entrees_usd: 0, total_sorties_usd: 0, solde_usd: 0 });
+  const filteredBudgetSummary = filteredBudgetEntries.reduce((summary, item) => {
+    summary.total_prevu_usd += Number(item.planned_amount_usd || 0);
+    summary.total_realise_usd += Number(item.actual_amount_usd || 0);
+    summary.ecart_usd = summary.total_prevu_usd - summary.total_realise_usd;
+    return summary;
+  }, { total_prevu_usd: 0, total_realise_usd: 0, ecart_usd: 0 });
+  const filteredBudgetByCategory = [...new Set(filteredBudgetEntries.map(item => `${item.entry_type}::${item.category || ''}`))].map(key => {
+    const [entry_type, category] = key.split('::');
+    const entries = filteredBudgetEntries.filter(item => item.entry_type === entry_type && (item.category || '') === category);
+    return {
+      entry_type,
+      category: category || 'Sans categorie',
+      planned_usd: entries.reduce((total, item) => total + Number(item.planned_amount_usd || 0), 0),
+      actual_usd: entries.reduce((total, item) => total + Number(item.actual_amount_usd || 0), 0)
+    };
+  });
 
   function saveCashbookEntry() {
     const action = cashbookEditing
@@ -2800,11 +2843,11 @@ function GhislainWorkspace({ data, submit, mode }) {
           <p>Ces fiches restent separees du budget et des rapports administratifs generaux.</p>
         </div>
         <div className="ghislain-hero-actions">
-          <button className={`small-button ${isCashbook ? 'active' : ''}`} type="button" onClick={() => printGhislainCashbook(cashbookEntries, cashbookSummary)}>
+          <button className={`small-button ${isCashbook ? 'active' : ''}`} type="button" onClick={() => printGhislainCashbook(filteredCashbookEntries, filteredCashbookSummary)}>
             <Printer size={16} />
             Imprimer caisse
           </button>
-          <button className={`small-button ${!isCashbook ? 'active' : ''}`} type="button" onClick={() => printGhislainBudget(budgetEntries, budgetSummary, byCategory)}>
+          <button className={`small-button ${!isCashbook ? 'active' : ''}`} type="button" onClick={() => printGhislainBudget(filteredBudgetEntries, filteredBudgetSummary, filteredBudgetByCategory)}>
             <Printer size={16} />
             Imprimer budget
           </button>
@@ -2840,10 +2883,17 @@ function GhislainWorkspace({ data, submit, mode }) {
           <div className="panel table-panel ghislain-panel">
             <div className="report-panel-header">
               <PanelHeader icon={BookOpen} title="Registre du livre de caisse" />
-              <button className="small-button" type="button" onClick={() => printGhislainCashbook(cashbookEntries, cashbookSummary)}><Printer size={17} /> Imprimer</button>
+              <button className="small-button" type="button" onClick={() => printGhislainCashbook(filteredCashbookEntries, filteredCashbookSummary)}><Printer size={17} /> Imprimer</button>
+            </div>
+            <div className="ghislain-filters">
+              <SelectInput label="Type de mouvement" value={cashbookTypeFilter} emptyLabel="Toutes les entrées et sorties" onChange={value => { setCashbookTypeFilter(value); setCashbookMethodFilter(''); }} options={[
+                { value: 'entree', label: 'Recettes / entrées' }, { value: 'sortie', label: 'Dépenses / sorties' }
+              ]} />
+              <SelectInput label="Moyen de paiement" value={cashbookMethodFilter} emptyLabel="Tous les moyens" onChange={setCashbookMethodFilter} options={cashbookMethods.map(value => ({ value, label: value === '__sans_methode__' ? 'Sans moyen indiqué' : value.replaceAll('_', ' ') }))} />
+              <span>{filteredCashbookEntries.length} ligne(s)</span>
             </div>
             <div className="quote-list">
-              {cashbookEntries.length === 0 ? <p className="muted">Aucune ligne du livre de caisse.</p> : cashbookEntries.map((item) => (
+              {cashbookEntries.length === 0 ? <p className="muted">Aucune ligne du livre de caisse.</p> : filteredCashbookEntries.length === 0 ? <p className="muted">Aucune ligne ne correspond à ces filtres.</p> : filteredCashbookEntries.map((item) => (
                 <div className={`quote-item ghislain-record ${item.movement_type}`} key={item.id}>
                   <div>
                     <strong>{ghislainTypeLabel(item.movement_type)} - {item.title}</strong>
@@ -2886,10 +2936,17 @@ function GhislainWorkspace({ data, submit, mode }) {
           <div className="panel table-panel ghislain-panel">
             <div className="report-panel-header">
               <PanelHeader icon={Building2} title="Registre des fiches budgetaires Ghislain" />
-              <button className="small-button" type="button" onClick={() => printGhislainBudget(budgetEntries, budgetSummary, byCategory)}><Printer size={17} /> Imprimer</button>
+              <button className="small-button" type="button" onClick={() => printGhislainBudget(filteredBudgetEntries, filteredBudgetSummary, filteredBudgetByCategory)}><Printer size={17} /> Imprimer</button>
+            </div>
+            <div className="ghislain-filters">
+              <SelectInput label="Type d’opération" value={budgetTypeFilter} emptyLabel="Recettes et dépenses" onChange={value => { setBudgetTypeFilter(value); setBudgetCategoryFilter(''); }} options={[
+                { value: 'recette', label: 'Recettes' }, { value: 'depense', label: 'Dépenses' }
+              ]} />
+              <SelectInput label="Catégorie" value={budgetCategoryFilter} emptyLabel="Toutes les catégories" onChange={setBudgetCategoryFilter} options={budgetCategories.map(value => ({ value, label: value === '__sans_categorie__' ? 'Sans catégorie' : value }))} />
+              <span>{filteredBudgetEntries.length} fiche(s)</span>
             </div>
             <div className="quote-list">
-              {budgetEntries.length === 0 ? <p className="muted">Aucune fiche budgetaire Ghislain.</p> : budgetEntries.map((item) => (
+              {budgetEntries.length === 0 ? <p className="muted">Aucune fiche budgetaire Ghislain.</p> : filteredBudgetEntries.length === 0 ? <p className="muted">Aucune fiche ne correspond à ces filtres.</p> : filteredBudgetEntries.map((item) => (
                 <div className={`quote-item ghislain-record ${item.entry_type}`} key={item.id}>
                   <div>
                     <strong>{ghislainTypeLabel(item.entry_type)} - {item.category} - {item.title}</strong>
@@ -2906,7 +2963,7 @@ function GhislainWorkspace({ data, submit, mode }) {
             </div>
           </div>
 
-          <TablePanel title="Totaux budgetaires Ghislain par categorie" icon={BarChart3} columns={['Type', 'Categorie', 'Prevu', 'Realise']} rows={byCategory.map((item) => [ghislainTypeLabel(item.entry_type), item.category, money(item.planned_usd), money(item.actual_usd)])} />
+          <TablePanel title="Totaux budgetaires Ghislain par categorie" icon={BarChart3} columns={['Type', 'Categorie', 'Prevu', 'Realise']} rows={filteredBudgetByCategory.map((item) => [ghislainTypeLabel(item.entry_type), item.category, money(item.planned_usd), money(item.actual_usd)])} />
         </>
       )}
     </>
@@ -3485,13 +3542,13 @@ function TextAreaInput({ label, value, onChange }) {
   );
 }
 
-function SelectInput({ label, value, onChange, options }) {
+function SelectInput({ label, value, onChange, options, emptyLabel = 'Selectionner' }) {
   const normalized = options.map((option) => (typeof option === 'string' ? { value: option, label: option } : option));
   return (
     <label className="field">
       <span>{label}</span>
       <select value={value ?? ''} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Selectionner</option>
+        <option value="">{emptyLabel}</option>
         {normalized.map((option) => (
           <option key={option.value} value={option.value}>{option.label}</option>
         ))}

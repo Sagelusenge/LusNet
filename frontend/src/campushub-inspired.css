@@ -1405,6 +1405,18 @@
 .ghislain-record .status-chip {
   font-weight: 850;
 }
+.ghislain-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+}
+.ghislain-filters > span {
+  align-self: center;
+  color: var(--muted);
+  font-size: 13px;
+}
 
 @keyframes admin-section-in { from { opacity: 0; transform: translateY(18px) scale(.992); } to { opacity: 1; transform: none; } }
 @keyframes dashboard-line-in { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
