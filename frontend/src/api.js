@@ -104,6 +104,7 @@ export const api = {
   testWebPush: () => apiRequest('/notifications/web-push/test', { method: 'POST' }),
   runDeadlinePushAlerts: () => apiRequest('/notifications/web-push/deadlines/run', { method: 'POST' }),
   appMessages: () => apiRequest('/notifications/app/me'),
+  markAppMessageRead: (id) => apiRequest(`/notifications/app/me/${id}/read`, { method: 'PATCH' }),
   adminAppMessages: () => apiRequest('/notifications/app'),
   sendAppMessage: (body) => apiRequest('/notifications/app', { method: 'POST', body: JSON.stringify(body) }),
   contactMessages: () => apiRequest('/public/contact'),

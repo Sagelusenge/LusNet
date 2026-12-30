@@ -55,6 +55,7 @@ import SiteExperience from './SiteExperience';
 import SiteStatistics from './SiteStatistics';
 import Correspondences from './Correspondences';
 import Backup from './Backup';
+import NotificationBell from './NotificationBell';
 import { PlanComparator, CoverageRequests } from './HomeTools';
 import { subscriptionCountdownForContract } from './lib/subscriptions.mjs';
 
@@ -312,6 +313,7 @@ function App() {
   const [theme, setTheme] = useState(localStorage.getItem('lwasiva_theme') || 'light');
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [hasLoadedData, setHasLoadedData] = useState(false);
   const [plansLoading, setPlansLoading] = useState(true);
   const [plansError, setPlansError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -371,8 +373,8 @@ function App() {
     localStorage.setItem('lwasiva_theme', theme);
   }, [theme]);
 
-  async function loadAll() {
-    setLoading(true);
+  async function loadAll({ quiet = false } = {}) {
+    if (!quiet) setLoading(true);
     try {
       const plansRequest = api.plans().then(plans => {
         setData(previous => ({ ...previous, plans }));
@@ -464,7 +466,8 @@ function App() {
         clientSpace: { client: null, contracts: [], invoices: [], payments: [], tickets: [], equipmentStatus: [] }
       });
     } finally {
-      setLoading(false);
+      setHasLoadedData(true);
+      if (!quiet) setLoading(false);
     }
   }
 
@@ -475,6 +478,19 @@ function App() {
   useEffect(() => {
     if (isLoggedIn) return;
     const refresh = () => { if (!document.hidden) loadAll(); };
+    window.addEventListener('focus', refresh);
+    const interval = window.setInterval(refresh, 60000);
+    return () => { window.removeEventListener('focus', refresh); window.clearInterval(interval); };
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) return undefined;
+    let refreshing = false;
+    const refresh = async () => {
+      if (document.hidden || refreshing) return;
+      refreshing = true;
+      try { await loadAll({ quiet: true }); } catch { /* Keep the current view if the connection is temporarily unavailable. */ } finally { refreshing = false; }
+    };
     window.addEventListener('focus', refresh);
     const interval = window.setInterval(refresh, 60000);
     return () => { window.removeEventListener('focus', refresh); window.clearInterval(interval); };
@@ -511,6 +527,7 @@ function App() {
   function onLoggedIn(token) {
     setToken(token);
     setTokenState(token);
+    setHasLoadedData(false);
     const user = getCurrentUser();
     setCurrentUser(user);
     setActive(user?.role === 'client' ? 'client-space' : 'admin-dashboard');
@@ -628,6 +645,7 @@ function App() {
             <h1>{activeTitle}</h1>
           </div>
           <div className="topbar-actions">
+            <NotificationBell data={data} userKey={currentUser?.id || currentUser?.email || currentUser?.role || 'user'} isClient={isClient} countdown={clientCountdown} ready={hasLoadedData} setActive={setActive} />
             <div className="topbar-profile">
               <span>{String(profileName || 'LW').split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}</span>
               <div><strong>{profileName || 'LWASIVA_NET'}</strong><small>{isClient ? 'Client' : 'Administrateur'}</small></div>
